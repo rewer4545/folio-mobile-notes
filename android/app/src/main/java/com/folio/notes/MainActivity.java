@@ -26,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
@@ -38,12 +39,14 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends AppCompatActivity {
     private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String GEMINI_API_HOST = "generativelanguage.googleapis.com";
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final int LIGHT_BG_COLOR = Color.parseColor("#FFFBEB");
     private static final int DARK_BG_COLOR = Color.parseColor("#141210");
 
     private WebView webView;
     private ValueCallback<Uri[]> pendingFileCallback;
+    private Uri pendingCameraUri;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
     private OnBackPressedCallback backPressedCallback;
 
@@ -61,17 +64,22 @@ public class MainActivity extends AppCompatActivity {
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     if (pendingFileCallback == null) {
+                        pendingCameraUri = null;
                         return;
                     }
                     Uri[] uris = null;
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        Uri single = result.getData().getData();
-                        if (single != null) {
-                            uris = new Uri[]{single};
+                    if (result.getResultCode() == RESULT_OK) {
+                        Intent data = result.getData();
+                        Uri picked = data != null ? data.getData() : null;
+                        if (picked != null) {
+                            uris = new Uri[]{picked};
+                        } else if (pendingCameraUri != null) {
+                            uris = new Uri[]{pendingCameraUri};
                         }
                     }
                     pendingFileCallback.onReceiveValue(uris);
                     pendingFileCallback = null;
+                    pendingCameraUri = null;
                 }
         );
 
@@ -102,8 +110,12 @@ public class MainActivity extends AppCompatActivity {
                     @NonNull WebResourceRequest request
             ) {
                 Uri uri = request.getUrl();
-                if (APP_HOST.equals(uri.getHost())) {
+                String host = uri.getHost();
+                if (APP_HOST.equals(host)) {
                     return assetLoader.shouldInterceptRequest(uri);
+                }
+                if (GEMINI_API_HOST.equals(host) && "https".equalsIgnoreCase(uri.getScheme())) {
+                    return null;
                 }
                 return new WebResourceResponse(
                         "text/plain",
@@ -136,21 +148,58 @@ public class MainActivity extends AppCompatActivity {
                     pendingFileCallback.onReceiveValue(null);
                 }
                 pendingFileCallback = filePathCallback;
+                pendingCameraUri = null;
 
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                        "application/json",
-                        "text/plain",
-                        "application/octet-stream"
-                });
+                boolean wantsImage = false;
+                if (fileChooserParams != null && fileChooserParams.getAcceptTypes() != null) {
+                    for (String type : fileChooserParams.getAcceptTypes()) {
+                        if (type != null && type.toLowerCase().contains("image")) {
+                            wantsImage = true;
+                            break;
+                        }
+                    }
+                }
 
                 try {
+                    if (wantsImage) {
+                        boolean capturePreferred =
+                                fileChooserParams != null && fileChooserParams.isCaptureEnabled();
+                        Intent cameraIntent = createCameraIntent();
+                        Intent galleryIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        galleryIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                        galleryIntent.setType("image/*");
+
+                        if (capturePreferred && cameraIntent != null) {
+                            fileChooserLauncher.launch(cameraIntent);
+                            return true;
+                        }
+
+                        if (cameraIntent != null) {
+                            Intent chooser = Intent.createChooser(galleryIntent, null);
+                            chooser.putExtra(
+                                    Intent.EXTRA_INITIAL_INTENTS,
+                                    new Intent[]{cameraIntent}
+                            );
+                            fileChooserLauncher.launch(chooser);
+                        } else {
+                            fileChooserLauncher.launch(galleryIntent);
+                        }
+                        return true;
+                    }
+
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                            "application/json",
+                            "text/plain",
+                            "application/octet-stream"
+                    });
                     fileChooserLauncher.launch(intent);
                     return true;
                 } catch (Exception e) {
                     pendingFileCallback = null;
+                    pendingCameraUri = null;
                     return false;
                 }
             }
@@ -182,6 +231,36 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    @Nullable
+    private Intent createCameraIntent() {
+        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (cameraIntent.resolveActivity(getPackageManager()) == null) {
+            return null;
+        }
+        try {
+            File cameraDir = new File(getCacheDir(), "camera");
+            if (!cameraDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                cameraDir.mkdirs();
+            }
+            File photoFile = new File(cameraDir, "folio_" + System.currentTimeMillis() + ".jpg");
+            Uri photoUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    photoFile
+            );
+            pendingCameraUri = photoUri;
+            cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+            cameraIntent.addFlags(
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION
+            );
+            return cameraIntent;
+        } catch (Exception e) {
+            pendingCameraUri = null;
+            return null;
+        }
+    }
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -196,6 +275,7 @@ public class MainActivity extends AppCompatActivity {
             pendingFileCallback.onReceiveValue(null);
             pendingFileCallback = null;
         }
+        pendingCameraUri = null;
         if (webView != null) {
             webView.destroy();
             webView = null;
