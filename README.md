@@ -13,6 +13,7 @@
 - **Instant Search**: Live case-insensitive filtering across titles, bodies, and `#tags` with 1-tap clear.
 - **Trash & Recovery**: Soft-delete notes with an interactive **Undo** toast, non-editable Trash inspection, **Restore**, **Delete Forever**, and **Empty Trash**.
 - **Mobile-First Craft & Accessibility**:
+  - **Vietnamese UI by default** with live **Tiếng Việt / English** switching in Settings and Unicode `#tag` support (including Vietnamese diacritics like `#công-việc`).
   - **Warm Paper** (light) and **Night Ink** (dark) WCAG 2.2 AA themes (`src/styles/tokens.css`).
   - Zero external font/icon CDN calls (system serif/sans/mono typography + locally bundled `lucide-react` icons).
   - Minimum `44px x 44px` touch targets, `env(safe-area-inset-*)` support, and zero horizontal overflow on `360x800` and `390x844` mobile viewports.

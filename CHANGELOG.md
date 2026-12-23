@@ -2,6 +2,16 @@
 
 All notable changes to **Folio** are documented in this file.
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- **Vietnamese UI by default + Language Switcher**: Full Vietnamese localization across all screens, navigation tabs, editor toolbars, dialogs, templates, and starter notes, with a live **Tiếng Việt / English** toggle in Settings (`Cài đặt và sao lưu`).
+- **Unicode `#tag` support**: `#tags` now support Vietnamese diacritics (e.g., `#công-việc`, `#ý-tưởng`) in extraction, filter chips, and Markdown Preview.
+
+### Changed
+- **In-Place Android APK Upgrade (`versionCode 2`)**: Keeps `applicationId` (`com.folio.notes`) and signing key identical to `v1.0.0` so existing users can update directly over `v1.0.0` without uninstalling or losing local notes; existing preferences automatically default to Vietnamese while preserving saved theme and editor settings.
+- **PWA Cache**: Bumped Service Worker cache to `folio-cache-v2` so installed web apps refresh cleanly to the localized UI.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
