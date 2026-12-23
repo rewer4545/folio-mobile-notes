@@ -1,0 +1,74 @@
+:root {
+  /* Light Theme — Warm Paper */
+  --color-bg: #FFFBEB;
+  --color-surface: #FFFFFF;
+  --color-muted: #F4F1EA;
+  --color-fg: #0F172A;            /* >= 17:1 on bg/surface */
+  --color-fg-muted: #475569;      /* >= 6.7:1 on bg/muted */
+  --color-primary: #57534E;       /* Stone 600 */
+  --color-on-primary: #FFFFFF;    /* >= 7.4:1 */
+  --color-accent: #D97706;        /* Amber 600 fill */
+  --color-on-accent: #0F172A;     /* >= 5.6:1 */
+  --color-accent-text: #92400E;   /* Amber 800 for small text/links on light (>= 6.8:1) */
+  --color-border: #E5DFD3;
+  --color-border-strong: #78716C; /* >= 4.6:1 on bg/surface for WCAG 1.4.11 controls/inputs/checkboxes */
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF; /* >= 4.8:1 */
+  --color-destructive-text: #B91C1C; /* >= 5.8:1 on white/cream */
+  --color-ring: #B45309;
+  --color-scrim: rgba(15, 23, 42, 0.48);
+
+  /* Note Card Accents (Light) */
+  --note-amber-bg: #FEF3C7;
+  --note-sage-bg: #ECFDF5;
+  --note-sky-bg: #EFF6FF;
+  --note-rose-bg: #FFF1F2;
+
+  /* Spacing (4/8px rhythm), Radii, Shadows */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-fab: 0 4px 14px rgba(15, 23, 42, 0.18);
+
+  /* Typography & Layout */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --nav-height: 64px;
+  --header-height: 56px;
+}
+
+[data-theme="dark"] {
+  /* Dark Theme — Night Ink */
+  --color-bg: #141210;
+  --color-surface: #1E1B18;
+  --color-muted: #292521;
+  --color-fg: #F5F3EE;            /* >= 15:1 */
+  --color-fg-muted: #B8B2A6;      /* >= 7.2:1 */
+  --color-primary: #E7E2D8;
+  --color-on-primary: #141210;    /* >= 13:1 */
+  --color-accent: #F59E0B;
+  --color-on-accent: #141210;     /* >= 9.0:1 */
+  --color-accent-text: #FBBF24;   /* >= 10:1 on dark */
+  --color-border: #3B352E;
+  --color-border-strong: #8A8175; /* >= 4.2:1 on bg/surface for WCAG 1.4.11 controls/inputs/checkboxes */
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-destructive-text: #F87171; /* >= 6.3:1 on #1E1B18 */
+  --color-ring: #FBBF24;
+  --color-scrim: rgba(0, 0, 0, 0.68);
+
+  --note-amber-bg: #2B2111;
+  --note-sage-bg: #13251E;
+  --note-sky-bg: #152131;
+  --note-rose-bg: #2C161B;
+}
