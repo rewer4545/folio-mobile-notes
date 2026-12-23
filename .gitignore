@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build & test outputs
+dist/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Android build artifacts & machine-local SDK path
+Folio.apk
+*.apk
+*.aab
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

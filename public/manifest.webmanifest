@@ -1,0 +1,18 @@
+{
+  "name": "Folio — Offline Fieldnotes",
+  "short_name": "Folio",
+  "description": "Pocket fieldnotes, offline forever.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#FFFBEB",
+  "background_color": "#FFFBEB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
