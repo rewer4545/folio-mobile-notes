@@ -16,6 +16,7 @@ import {
   Pin,
   Trash2,
 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import { applyTemplate, formatNoteAsMarkdown } from '../lib/markdown';
 import { downloadTextFile } from '../lib/platform';
 import type {
@@ -76,6 +77,7 @@ export function NoteEditor({
   onOpenNote,
   onNotify,
 }: NoteEditorProps) {
+  const { language, t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -154,7 +156,7 @@ export function NoteEditor({
   };
 
   const handleApplyTemplate = (template: NoteTemplateId) => {
-    const tpl = applyTemplate(template);
+    const tpl = applyTemplate(template, new Date(), language);
     const nextTitle = note.title.trim() ? note.title : tpl.title;
     const nextBody = note.body.trim()
       ? `${note.body.trimEnd()}\n\n${tpl.body}`
@@ -166,20 +168,26 @@ export function NoteEditor({
     await onFlushSaves();
     const notebookName =
       notebooks.find((nb) => nb.id === note.notebookId)?.name ?? null;
-    const content = formatNoteAsMarkdown(note, notebookName);
-    const nativeMsg = downloadTextFile(
+    const content = formatNoteAsMarkdown(note, notebookName, language);
+    const result = downloadTextFile(
       sanitizeFileName(note.title),
       content,
       'text/markdown;charset=utf-8'
     );
-    onNotify(nativeMsg || 'Exported Markdown note');
+    if (result.kind === 'native-ok') {
+      onNotify(t.exportedMdNative(result.path));
+    } else if (result.kind === 'native-error') {
+      onNotify(t.exportFailed(result.message));
+    } else {
+      onNotify(t.exportedMdToast);
+    }
   };
 
   return (
     <section
       className="editor-view"
       data-testid="editor-view"
-      aria-label="Note editor"
+      aria-label={t.editorAria}
     >
       <div className="editor-topbar">
         <div className="editor-topbar-group">
@@ -187,12 +195,12 @@ export function NoteEditor({
             type="button"
             className="btn btn-ghost btn-sm"
             data-testid="editor-back-btn"
-            aria-label="Back to notes"
+            aria-label={t.backToNotes}
             onClick={() => void onBack()}
             style={{ padding: '0 10px' }}
           >
             <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>Back</span>
+            <span>{t.back}</span>
           </button>
         </div>
 
@@ -200,7 +208,7 @@ export function NoteEditor({
           <div
             className="segmented-toggle"
             role="group"
-            aria-label="Editor mode"
+            aria-label={t.editorModeGroup}
           >
             <button
               type="button"
@@ -209,7 +217,7 @@ export function NoteEditor({
               aria-pressed={editorMode === 'write'}
               onClick={() => void onChangeMode('write')}
             >
-              Write
+              {t.writeMode}
             </button>
             <button
               type="button"
@@ -218,7 +226,7 @@ export function NoteEditor({
               aria-pressed={editorMode === 'preview'}
               onClick={() => void onChangeMode('preview')}
             >
-              Preview
+              {t.previewMode}
             </button>
           </div>
 
@@ -226,7 +234,7 @@ export function NoteEditor({
             type="button"
             className="icon-btn"
             data-testid="editor-pin-btn"
-            aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
+            aria-label={note.pinned ? t.unpinNote : t.pinNote}
             aria-pressed={note.pinned}
             onClick={() => void onTogglePin(note.id)}
             style={
@@ -246,7 +254,7 @@ export function NoteEditor({
             type="button"
             className="icon-btn"
             data-testid="editor-more-btn"
-            aria-label="More note actions"
+            aria-label={t.moreActions}
             aria-expanded={moreOpen}
             onClick={() => setMoreOpen((prev) => !prev)}
           >
@@ -256,10 +264,10 @@ export function NoteEditor({
       </div>
 
       {moreOpen ? (
-        <div className="editor-more-panel" aria-label="Note options">
+        <div className="editor-more-panel" aria-label={t.noteOptions}>
           <div className="editor-more-row">
             <label htmlFor="editor-notebook-select" className="field-label">
-              Notebook
+              {t.notebookLabel}
             </label>
             <select
               id="editor-notebook-select"
@@ -272,7 +280,7 @@ export function NoteEditor({
                 })
               }
             >
-              <option value="">No Notebook</option>
+              <option value="">{t.noNotebook}</option>
               {notebooks.map((nb) => (
                 <option key={nb.id} value={nb.id}>
                   {nb.name}
@@ -282,8 +290,8 @@ export function NoteEditor({
           </div>
 
           <div className="editor-more-row">
-            <span className="field-label">Card Color</span>
-            <div className="color-swatches" role="group" aria-label="Note color">
+            <span className="field-label">{t.cardColorLabel}</span>
+            <div className="color-swatches" role="group" aria-label={t.noteColorGroup}>
               {NOTE_COLORS.map((color) => (
                 <button
                   key={color}
@@ -291,7 +299,7 @@ export function NoteEditor({
                   className="color-swatch"
                   data-color={color}
                   data-testid={`editor-color-${color}`}
-                  aria-label={`Color ${color}`}
+                  aria-label={t.colorName(color)}
                   aria-pressed={note.color === color}
                   onClick={() => onUpdateNote(note.id, { color })}
                 >
@@ -311,7 +319,7 @@ export function NoteEditor({
               onClick={() => void handleExportMarkdown()}
             >
               <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Export .md</span>
+              <span>{t.exportMd}</span>
             </button>
             <button
               type="button"
@@ -320,7 +328,7 @@ export function NoteEditor({
               onClick={() => void onTrashNote(note.id)}
             >
               <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Move to Trash</span>
+              <span>{t.moveToTrash}</span>
             </button>
           </div>
         </div>
@@ -331,7 +339,7 @@ export function NoteEditor({
           <div
             className="editor-toolbar"
             role="toolbar"
-            aria-label="Formatting and templates"
+            aria-label={t.formattingToolbar}
           >
             <button
               type="button"
@@ -340,7 +348,7 @@ export function NoteEditor({
               onClick={handleAddTask}
             >
               <CheckSquare size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>+ Task</span>
+              <span>{t.addTaskBtn}</span>
             </button>
             <button
               type="button"
@@ -349,7 +357,7 @@ export function NoteEditor({
               onClick={handleOpenLinkPickerFromToolbar}
             >
               <Link2 size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>[[ Link</span>
+              <span>{t.addLinkBtn}</span>
             </button>
             <button
               type="button"
@@ -358,7 +366,7 @@ export function NoteEditor({
               onClick={() => handleApplyTemplate('daily')}
             >
               <CalendarDays size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>Daily Log</span>
+              <span>{t.dailyLogBtn}</span>
             </button>
             <button
               type="button"
@@ -367,7 +375,7 @@ export function NoteEditor({
               onClick={() => handleApplyTemplate('checklist')}
             >
               <ListTodo size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>Checklist</span>
+              <span>{t.checklistBtn}</span>
             </button>
           </div>
 
@@ -376,8 +384,8 @@ export function NoteEditor({
               type="text"
               className="editor-title-input"
               data-testid="editor-title-input"
-              aria-label="Note title"
-              placeholder="Note title"
+              aria-label={t.noteTitleAria}
+              placeholder={t.noteTitlePlaceholder}
               value={note.title}
               onChange={(e) => onUpdateNote(note.id, { title: e.target.value })}
             />
@@ -385,8 +393,8 @@ export function NoteEditor({
               ref={textareaRef}
               className="editor-body-input"
               data-testid="editor-body-input"
-              aria-label="Note content"
-              placeholder="Write your note in Markdown... Use - [ ] for tasks, #tags, or [[wiki-links]]"
+              aria-label={t.noteBodyAria}
+              placeholder={t.noteBodyPlaceholder}
               value={note.body}
               onChange={handleBodyChange}
             />
@@ -398,7 +406,7 @@ export function NoteEditor({
             className="preview-heading"
             style={{ fontSize: '1.5rem', margin: 0 }}
           >
-            {note.title.trim() || 'Untitled Note'}
+            {note.title.trim() || t.untitledNote}
           </h2>
           <ChecklistPreview
             body={note.body}

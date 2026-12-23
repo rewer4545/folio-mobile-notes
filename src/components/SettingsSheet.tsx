@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
-import { Download, Moon, Sun, Upload, X } from 'lucide-react';
+import { Download, Globe, Moon, Sun, Upload, X } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import { downloadTextFile } from '../lib/platform';
 import type { SettingsSheetProps, VaultExportV1 } from '../types/note';
 
@@ -32,6 +33,7 @@ export function SettingsSheet({
   onImportVaultJson,
   onNotify,
 }: SettingsSheetProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -82,13 +84,19 @@ export function SettingsSheet({
     };
 
     const json = JSON.stringify(payload, null, 2);
-    const nativeMsg = downloadTextFile(
+    const result = downloadTextFile(
       `folio-backup-${formatDateForFilename(now)}.json`,
       json,
       'application/json'
     );
 
-    onNotify(nativeMsg || 'Vault backup exported.');
+    if (result.kind === 'native-ok') {
+      onNotify(t.exportedVaultNative(result.path));
+    } else if (result.kind === 'native-error') {
+      onNotify(t.exportFailed(result.message));
+    } else {
+      onNotify(t.exportedVaultToast);
+    }
   };
 
   const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -103,12 +111,16 @@ export function SettingsSheet({
     try {
       const rawJson = await readFileAsText(file);
       const summary = await onImportVaultJson(rawJson);
-      const msg = `Imported ${summary.notesAdded} new and ${summary.notesUpdated} updated notes (${summary.notebooksAdded} new notebooks).`;
+      const msg = t.importedSummary(
+        summary.notesAdded,
+        summary.notesUpdated,
+        summary.notebooksAdded
+      );
       setImportSuccess(msg);
       onNotify(msg);
     } catch (err) {
       setImportError(
-        err instanceof Error ? err.message : 'Invalid vault file: failed to import backup.'
+        err instanceof Error ? err.message : t.invalidVaultFallback
       );
     } finally {
       setIsImporting(false);
@@ -134,13 +146,13 @@ export function SettingsSheet({
       >
         <div className="sheet-header">
           <h2 id={titleId} className="sheet-title">
-            Settings &amp; Backup
+            {t.settingsAndBackup}
           </h2>
           <button
             ref={closeButtonRef}
             type="button"
             className="icon-btn"
-            aria-label="Close settings"
+            aria-label={t.closeSettings}
             onClick={onClose}
           >
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -148,8 +160,38 @@ export function SettingsSheet({
         </div>
 
         <div className="sheet-section">
-          <span className="field-label">Appearance</span>
-          <div className="option-row" role="group" aria-label="Theme">
+          <span className="field-label">{t.languageLabel}</span>
+          <div className="option-row" role="group" aria-label={t.languageGroup}>
+            <button
+              type="button"
+              className={`btn btn-sm${settings.language === 'vi' ? ' btn-accent' : ''}`}
+              data-testid="lang-vi-btn"
+              aria-pressed={settings.language === 'vi'}
+              onClick={() => {
+                void onUpdateSettings({ language: 'vi' });
+              }}
+            >
+              <Globe size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Tiếng Việt</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm${settings.language === 'en' ? ' btn-accent' : ''}`}
+              data-testid="lang-en-btn"
+              aria-pressed={settings.language === 'en'}
+              onClick={() => {
+                void onUpdateSettings({ language: 'en' });
+              }}
+            >
+              <Globe size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>English</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="sheet-section">
+          <span className="field-label">{t.appearanceLabel}</span>
+          <div className="option-row" role="group" aria-label={t.themeGroup}>
             <button
               type="button"
               className={`btn btn-sm${settings.theme === 'system' ? ' btn-accent' : ''}`}
@@ -158,7 +200,7 @@ export function SettingsSheet({
                 void onUpdateSettings({ theme: 'system' });
               }}
             >
-              <span>System</span>
+              <span>{t.themeSystem}</span>
             </button>
             <button
               type="button"
@@ -170,7 +212,7 @@ export function SettingsSheet({
               }}
             >
               <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Light</span>
+              <span>{t.themeLight}</span>
             </button>
             <button
               type="button"
@@ -182,14 +224,14 @@ export function SettingsSheet({
               }}
             >
               <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Dark</span>
+              <span>{t.themeDark}</span>
             </button>
           </div>
         </div>
 
         <div className="sheet-section">
-          <span className="field-label">Default Editor Mode</span>
-          <div className="option-row" role="group" aria-label="Default editor mode">
+          <span className="field-label">{t.defaultEditorModeLabel}</span>
+          <div className="option-row" role="group" aria-label={t.defaultEditorModeGroup}>
             <button
               type="button"
               className={`btn btn-sm${settings.defaultEditorMode === 'write' ? ' btn-accent' : ''}`}
@@ -198,7 +240,7 @@ export function SettingsSheet({
                 void onUpdateSettings({ defaultEditorMode: 'write' });
               }}
             >
-              <span>Write</span>
+              <span>{t.writeMode}</span>
             </button>
             <button
               type="button"
@@ -208,13 +250,13 @@ export function SettingsSheet({
                 void onUpdateSettings({ defaultEditorMode: 'preview' });
               }}
             >
-              <span>Preview</span>
+              <span>{t.previewMode}</span>
             </button>
           </div>
         </div>
 
         <div className="sheet-section">
-          <span className="field-label">Offline Vault Backup</span>
+          <span className="field-label">{t.offlineBackupLabel}</span>
           <div className="option-row">
             <button
               type="button"
@@ -223,23 +265,23 @@ export function SettingsSheet({
               onClick={handleExportVault}
             >
               <Download size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>Export Vault (.json)</span>
+              <span>{t.exportVaultBtn}</span>
             </button>
           </div>
 
           <label className="field-label" htmlFor="import-vault-file">
-            Import Vault (.json)
+            {t.importVaultLabel}
           </label>
           <div className="option-row">
             <span className="btn btn-ghost" style={{ position: 'relative' }}>
               <Upload size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>{isImporting ? 'Importing...' : 'Choose .json backup'}</span>
+              <span>{isImporting ? t.importing : t.chooseBackupFile}</span>
               <input
                 id="import-vault-file"
                 type="file"
                 accept=".json,application/json"
                 data-testid="import-vault-input"
-                aria-label="Import vault backup JSON"
+                aria-label={t.importVaultAria}
                 disabled={isImporting}
                 onChange={handleImportFile}
                 style={{

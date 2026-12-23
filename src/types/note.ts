@@ -1,5 +1,6 @@
 export type NoteColor = 'default' | 'amber' | 'sage' | 'sky' | 'rose';
 export type ThemeMode = 'system' | 'light' | 'dark';
+export type AppLanguage = 'vi' | 'en';
 export type NavTab = 'notes' | 'notebooks' | 'trash';
 export type EditorMode = 'write' | 'preview';
 export type NoteTemplateId = 'daily' | 'checklist';
@@ -25,6 +26,7 @@ export interface Notebook {
 export interface AppSettings {
   theme: ThemeMode;
   defaultEditorMode: EditorMode;
+  language: AppLanguage;
 }
 
 export interface ChecklistItem {

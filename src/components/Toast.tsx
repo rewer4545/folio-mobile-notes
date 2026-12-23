@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import type { ToastState } from '../types/note';
 
 export interface ToastProps {
@@ -8,6 +9,7 @@ export interface ToastProps {
 }
 
 export function Toast({ toast, onDismiss, onUndo }: ToastProps) {
+  const { t } = useI18n();
   if (!toast) {
     return null;
   }
@@ -34,7 +36,7 @@ export function Toast({ toast, onDismiss, onUndo }: ToastProps) {
         <button
           type="button"
           className="icon-btn"
-          aria-label="Dismiss notification"
+          aria-label={t.dismissNotification}
           onClick={onDismiss}
           style={{
             backgroundColor: 'transparent',

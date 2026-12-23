@@ -1,4 +1,5 @@
 import { ArrowUpRight, Link2 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import { extractWikiLinks } from '../lib/markdown';
 import { computeBacklinks } from '../lib/search';
 import type { Note } from '../types/note';
@@ -16,6 +17,7 @@ export function BacklinksPanel({
   onOpenWikiTarget,
   onOpenNote,
 }: BacklinksPanelProps) {
+  const { t } = useI18n();
   const outgoingTargets = extractWikiLinks(note.body);
   const backlinks = computeBacklinks(note, allNotes);
   const activeTitles = new Set(
@@ -28,16 +30,16 @@ export function BacklinksPanel({
     <section
       className="connections-panel"
       data-testid="connections-panel"
-      aria-label="Connections"
+      aria-label={t.connectionsTitle}
     >
-      <h3 className="section-heading">Connections</h3>
+      <h3 className="section-heading">{t.connectionsTitle}</h3>
 
       <div className="connections-group">
-        <span className="field-label">Outgoing Links</span>
+        <span className="field-label">{t.outgoingLinks}</span>
         <div className="connections-pills" data-testid="outgoing-links-list">
           {outgoingTargets.length === 0 ? (
             <span style={{ color: 'var(--color-fg-muted)', fontSize: '0.875rem' }}>
-              No outgoing [[links]] yet.
+              {t.noOutgoingLinks}
             </span>
           ) : (
             outgoingTargets.map((target) => {
@@ -51,7 +53,7 @@ export function BacklinksPanel({
                 >
                   <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   <span>{target}</span>
-                  {!exists ? <span className="sr-only"> (create note)</span> : null}
+                  {!exists ? <span className="sr-only">{t.createNoteSr}</span> : null}
                 </button>
               );
             })
@@ -60,11 +62,11 @@ export function BacklinksPanel({
       </div>
 
       <div className="connections-group">
-        <span className="field-label">Referenced by</span>
+        <span className="field-label">{t.referencedBy}</span>
         <div className="connections-pills" data-testid="backlinks-list">
           {backlinks.length === 0 ? (
             <span style={{ color: 'var(--color-fg-muted)', fontSize: '0.875rem' }}>
-              No notes link here yet.
+              {t.noBacklinks}
             </span>
           ) : (
             backlinks.map((source) => (
@@ -75,7 +77,7 @@ export function BacklinksPanel({
                 onClick={() => onOpenNote(source.id)}
               >
                 <Link2 size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>{source.title.trim() || 'Untitled Note'}</span>
+                <span>{source.title.trim() || t.untitledNote}</span>
               </button>
             ))
           )}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link2, Plus, X } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import type { Note } from '../types/note';
 
 export interface WikiLinkPickerProps {
@@ -17,6 +18,7 @@ export function WikiLinkPicker({
   onSelectTitle,
   onClose,
 }: WikiLinkPickerProps) {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -106,12 +108,12 @@ export function WikiLinkPicker({
       >
         <div className="sheet-header">
           <h2 id="wikilink-picker-title" className="sheet-title">
-            Insert Wiki-Link
+            {t.insertWikiLink}
           </h2>
           <button
             type="button"
             className="icon-btn"
-            aria-label="Close link picker"
+            aria-label={t.closeLinkPicker}
             onClick={handleDismiss}
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -122,8 +124,8 @@ export function WikiLinkPicker({
           ref={inputRef}
           type="search"
           className="text-input"
-          aria-label="Search notes or enter new link title"
-          placeholder="Search notes or type new title..."
+          aria-label={t.linkPickerSearchAria}
+          placeholder={t.linkPickerPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -136,7 +138,7 @@ export function WikiLinkPicker({
               data-testid="wikilink-option"
               onClick={() => onSelectTitle(trimmedQuery)}
             >
-              <span>Create link [[{trimmedQuery}]]</span>
+              <span>{t.createWikiLinkOption(trimmedQuery)}</span>
               <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           ) : null}
@@ -156,7 +158,7 @@ export function WikiLinkPicker({
 
           {matchingNotes.length === 0 && !trimmedQuery ? (
             <p style={{ margin: 0, color: 'var(--color-fg-muted)', fontSize: '0.875rem' }}>
-              No other notes yet. Type a title above to create a new link.
+              {t.noOtherNotes}
             </p>
           ) : null}
         </div>

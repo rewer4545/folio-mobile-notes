@@ -256,16 +256,16 @@ public class MainActivity extends AppCompatActivity {
                     );
                     Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) {
-                        return "Failed to save file.";
+                        return "ERROR:MediaStore insert failed";
                     }
                     try (OutputStream out = resolver.openOutputStream(uri)) {
                         if (out == null) {
-                            return "Failed to open output stream.";
+                            return "ERROR:Output stream unavailable";
                         }
                         out.write(bytes);
                         out.flush();
                     }
-                    return "Saved to Downloads/Folio/" + filename;
+                    return "OK:Downloads/Folio/" + filename;
                 } else {
                     File baseDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                     if (baseDir == null) {
@@ -281,10 +281,10 @@ public class MainActivity extends AppCompatActivity {
                         fos.write(bytes);
                         fos.flush();
                     }
-                    return "Saved to " + outFile.getAbsolutePath();
+                    return "OK:" + outFile.getAbsolutePath();
                 }
             } catch (Exception e) {
-                return "Export failed: " + e.getMessage();
+                return "ERROR:" + e.getMessage();
             }
         }
     }

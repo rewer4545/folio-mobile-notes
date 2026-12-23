@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { FolderOpen, Plus, Trash2 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import type { NotebookSheetProps } from '../types/note';
 
 export function NotebookSheet({
@@ -10,6 +11,7 @@ export function NotebookSheet({
   onCreateNotebook,
   onDeleteNotebook,
 }: NotebookSheetProps) {
+  const { t } = useI18n();
   const [name, setName] = useState('');
 
   const counts = new Map<string, number>();
@@ -27,14 +29,14 @@ export function NotebookSheet({
   };
 
   return (
-    <section className="notebooks-view" aria-label="Notebooks">
+    <section className="notebooks-view" aria-label={t.notebooksAria}>
       <form className="notebook-create-form" onSubmit={handleSubmit}>
         <input
           type="text"
           className="text-input"
           data-testid="notebook-create-input"
-          aria-label="New notebook name"
-          placeholder="New notebook name..."
+          aria-label={t.newNotebookAria}
+          placeholder={t.newNotebookPlaceholder}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -44,7 +46,7 @@ export function NotebookSheet({
           data-testid="notebook-create-btn"
         >
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Create</span>
+          <span>{t.create}</span>
         </button>
       </form>
 
@@ -53,9 +55,9 @@ export function NotebookSheet({
           <span className="empty-state-icon" aria-hidden="true">
             <FolderOpen size={24} strokeWidth={1.75} />
           </span>
-          <h2 className="empty-state-title">No notebooks yet</h2>
+          <h2 className="empty-state-title">{t.noNotebooksTitle}</h2>
           <p className="empty-state-desc">
-            Create a notebook above to organize your fieldnotes.
+            {t.noNotebooksDesc}
           </p>
         </div>
       ) : (
@@ -80,7 +82,7 @@ export function NotebookSheet({
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label={`Delete notebook ${notebook.name}`}
+                  aria-label={t.deleteNotebookAria(notebook.name)}
                   onClick={() => {
                     void onDeleteNotebook(notebook.id);
                   }}

@@ -1,4 +1,5 @@
 import { FileText, Plus, Search, Trash2 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import type { NoteListProps } from '../types/note';
 import { NoteCard } from './NoteCard';
 
@@ -13,6 +14,7 @@ export function NoteList({
   onEmptyTrash,
   onCreateNote,
 }: NoteListProps) {
+  const { t } = useI18n();
   const notebookNames = new Map(notebooks.map((nb) => [nb.id, nb.name]));
 
   if (notes.length === 0) {
@@ -29,22 +31,22 @@ export function NoteList({
         </span>
         <h2 className="empty-state-title">
           {isTrash
-            ? 'Trash is empty'
+            ? t.trashEmptyTitle
             : hasActiveFilter
-              ? 'No matching notes'
-              : 'No notes yet'}
+              ? t.noMatchingTitle
+              : t.noNotesTitle}
         </h2>
         <p className="empty-state-desc">
           {isTrash
-            ? 'Notes moved to Trash appear here until you restore or delete them.'
+            ? t.trashEmptyDesc
             : hasActiveFilter
-              ? 'Try another search query or clear your active filters.'
-              : 'Capture fieldnotes, checklists, and linked ideas completely offline.'}
+              ? t.noMatchingDesc
+              : t.noNotesDesc}
         </p>
         {!isTrash && !hasActiveFilter && (
           <button type="button" className="btn btn-accent" onClick={onCreateNote}>
             <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>New Note</span>
+            <span>{t.newNote}</span>
           </button>
         )}
       </div>
@@ -55,7 +57,7 @@ export function NoteList({
     return (
       <div data-testid="note-list">
         <div className="section-header">
-          <h2 className="section-heading">Trash ({notes.length})</h2>
+          <h2 className="section-heading">{t.trashSection(notes.length)}</h2>
           <button
             type="button"
             className="btn btn-sm btn-destructive"
@@ -63,7 +65,7 @@ export function NoteList({
             onClick={onEmptyTrash}
           >
             <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>Empty Trash</span>
+            <span>{t.emptyTrash}</span>
           </button>
         </div>
 
@@ -93,7 +95,7 @@ export function NoteList({
         <section aria-labelledby="note-section-pinned">
           <div className="section-header">
             <h2 id="note-section-pinned" className="section-heading">
-              Pinned
+              {t.pinnedSection}
             </h2>
           </div>
           <div className="note-list">
@@ -116,7 +118,7 @@ export function NoteList({
         <section aria-labelledby="note-section-recent">
           <div className="section-header">
             <h2 id="note-section-recent" className="section-heading">
-              Recent
+              {t.recentSection}
             </h2>
           </div>
           <div className="note-list">

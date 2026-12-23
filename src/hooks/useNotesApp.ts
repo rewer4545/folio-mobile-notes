@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getMessages } from '../lib/i18n';
 import { applyTemplate, parseVaultImport, toggleChecklistItem } from '../lib/markdown';
 import { syncNativeTheme } from '../lib/platform';
 import { collectAllTags, filterAndSortNotes } from '../lib/search';
@@ -26,6 +27,7 @@ import type {
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   defaultEditorMode: 'write',
+  language: 'vi',
 };
 
 const AUTOSAVE_DEBOUNCE_MS = 250;
@@ -185,6 +187,11 @@ export function useNotesApp(): UseNotesAppResult {
     };
   }, [settings.theme]);
 
+  // Sync <html lang="...">
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
+
   // Flush dirty notes synchronously when page hides / backgrounds
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -273,7 +280,9 @@ export function useNotesApp(): UseNotesAppResult {
   const createNote = useCallback(
     async (initial?: CreateNoteInitial): Promise<Note> => {
       await flushPendingSaves();
-      const tpl = initial?.template ? applyTemplate(initial.template) : null;
+      const tpl = initial?.template
+        ? applyTemplate(initial.template, new Date(), settingsRef.current.language)
+        : null;
       const now = Date.now();
       const newNote: Note = {
         id: generateId(),
@@ -376,7 +385,8 @@ export function useNotesApp(): UseNotesAppResult {
         setActiveNoteId(null);
       }
 
-      pushToast('Moved to Trash', { type: 'restore-note', noteId: id }, 'Restore');
+      const messages = getMessages(settingsRef.current.language);
+      pushToast(messages.movedToTrash, { type: 'restore-note', noteId: id }, messages.restore);
     },
     [commitNotes, flushPendingSaves, pushToast]
   );
@@ -459,7 +469,8 @@ export function useNotesApp(): UseNotesAppResult {
         setEditorModeState(settingsRef.current.defaultEditorMode);
         return existing;
       }
-      return createNote({ title: title.trim() || 'Untitled Note', body: '' });
+      const messages = getMessages(settingsRef.current.language);
+      return createNote({ title: title.trim() || messages.untitledNote, body: '' });
     },
     [createNote, flushPendingSaves]
   );

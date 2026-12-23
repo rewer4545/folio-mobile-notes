@@ -1,4 +1,5 @@
 import type {
+  AppLanguage,
   ChecklistItem,
   ChecklistSummary,
   Note,
@@ -10,7 +11,7 @@ import type {
 const FENCE_OPEN_RE = /^\s*(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE_RE = /^\s*(`{3,}|~{3,})\s*$/;
 const CHECKLIST_LINE_RE = /^(\s*[-*]\s+\[)([ xX])(\])(?:\s+(.*)|\s*)$/;
-const TAG_RE = /(?:^|[\s(])#([A-Za-z][A-Za-z0-9_-]*)/g;
+const TAG_RE = /(?:^|[\s(])#(\p{L}[\p{L}\p{N}_-]*)/gu;
 const VALID_COLORS = new Set<NoteColor>(['default', 'amber', 'sage', 'sky', 'rose']);
 
 interface FenceState {
@@ -237,51 +238,85 @@ export function toggleChecklistItem(body: string, lineIndex: number): string {
 
 export function applyTemplate(
   template: NoteTemplateId,
-  now: Date = new Date()
+  now: Date = new Date(),
+  language: AppLanguage = 'vi'
 ): { title: string; body: string } {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   const dateStr = `${year}-${month}-${day}`;
 
+  if (language === 'en') {
+    if (template === 'daily') {
+      return {
+        title: `Daily Log — ${dateStr}`,
+        body: [
+          '## Top Priorities',
+          '- [ ] First priority',
+          '- [ ] Second priority',
+          '',
+          '## Field Notes',
+          '',
+          '#daily',
+        ].join('\n'),
+      };
+    }
+
+    return {
+      title: `Checklist — ${dateStr}`,
+      body: [
+        '## Tasks',
+        '- [ ] Task 1',
+        '- [ ] Task 2',
+        '- [ ] Task 3',
+        '',
+        '#checklist',
+      ].join('\n'),
+    };
+  }
+
   if (template === 'daily') {
     return {
-      title: `Daily Log — ${dateStr}`,
+      title: `Nhật ký ngày — ${dateStr}`,
       body: [
-        '## Top Priorities',
-        '- [ ] First priority',
-        '- [ ] Second priority',
+        '## Ưu tiên hàng đầu',
+        '- [ ] Ưu tiên 1',
+        '- [ ] Ưu tiên 2',
         '',
-        '## Field Notes',
+        '## Ghi chú nhanh',
         '',
-        '#daily',
+        '#nhatky',
       ].join('\n'),
     };
   }
 
   return {
-    title: `Checklist — ${dateStr}`,
+    title: `Danh sách việc — ${dateStr}`,
     body: [
-      '## Tasks',
-      '- [ ] Task 1',
-      '- [ ] Task 2',
-      '- [ ] Task 3',
+      '## Công việc',
+      '- [ ] Công việc 1',
+      '- [ ] Công việc 2',
+      '- [ ] Công việc 3',
       '',
-      '#checklist',
+      '#danhsach',
     ].join('\n'),
   };
 }
 
 export function formatNoteAsMarkdown(
   note: Note,
-  notebookName?: string | null
+  notebookName?: string | null,
+  language: AppLanguage = 'vi'
 ): string {
-  const heading = `# ${note.title.trim() || 'Untitled Note'}`;
+  const untitled = language === 'en' ? 'Untitled Note' : 'Ghi chú chưa đặt tên';
+  const notebookLabel = language === 'en' ? 'Notebook' : 'Sổ tay';
+  const updatedLabel = language === 'en' ? 'Updated' : 'Cập nhật';
+  const heading = `# ${note.title.trim() || untitled}`;
   const metaLines: string[] = [];
   if (notebookName && notebookName.trim()) {
-    metaLines.push(`Notebook: ${notebookName.trim()}`);
+    metaLines.push(`${notebookLabel}: ${notebookName.trim()}`);
   }
-  metaLines.push(`Updated: ${new Date(note.updatedAt).toISOString()}`);
+  metaLines.push(`${updatedLabel}: ${new Date(note.updatedAt).toISOString()}`);
 
   const sections = [heading, metaLines.join('  \n')];
   if (note.body.trim().length > 0) {

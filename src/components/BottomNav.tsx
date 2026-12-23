@@ -1,9 +1,11 @@
 import { FileText, FolderOpen, Trash2 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import type { BottomNavProps } from '../types/note';
 
 export function BottomNav({ activeTab, trashCount, onSelectTab }: BottomNavProps) {
+  const { t } = useI18n();
   return (
-    <nav className="bottom-nav" data-testid="bottom-nav" aria-label="Primary navigation">
+    <nav className="bottom-nav" data-testid="bottom-nav" aria-label={t.primaryNav}>
       <button
         type="button"
         className="bottom-nav-tab"
@@ -12,7 +14,7 @@ export function BottomNav({ activeTab, trashCount, onSelectTab }: BottomNavProps
         onClick={() => onSelectTab('notes')}
       >
         <FileText size={20} strokeWidth={1.75} aria-hidden="true" />
-        <span>Notes</span>
+        <span>{t.navNotes}</span>
       </button>
 
       <button
@@ -23,7 +25,7 @@ export function BottomNav({ activeTab, trashCount, onSelectTab }: BottomNavProps
         onClick={() => onSelectTab('notebooks')}
       >
         <FolderOpen size={20} strokeWidth={1.75} aria-hidden="true" />
-        <span>Notebooks</span>
+        <span>{t.navNotebooks}</span>
       </button>
 
       <button
@@ -35,7 +37,7 @@ export function BottomNav({ activeTab, trashCount, onSelectTab }: BottomNavProps
       >
         <Trash2 size={20} strokeWidth={1.75} aria-hidden="true" />
         <span>
-          Trash
+          {t.navTrash}
           {trashCount > 0 && (
             <span className="bottom-nav-badge"> ({trashCount})</span>
           )}

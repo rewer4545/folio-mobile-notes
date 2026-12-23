@@ -1,4 +1,4 @@
-const CACHE_NAME = 'folio-cache-v1';
+const CACHE_NAME = 'folio-cache-v2';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

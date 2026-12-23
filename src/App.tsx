@@ -9,10 +9,12 @@ import { SettingsSheet } from './components/SettingsSheet';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import { useNotesApp } from './hooks/useNotesApp';
+import { getMessages, LanguageContext } from './lib/i18n';
 
 export default function App() {
   const app = useNotesApp();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const t = getMessages(app.settings.language);
 
   const trashCount = app.notes.filter((n) => n.trashedAt !== null).length;
   const hasActiveFilter = Boolean(
@@ -59,13 +61,14 @@ export default function App() {
   }, [app, settingsOpen]);
 
   return (
+    <LanguageContext.Provider value={app.settings.language}>
     <div className="app-shell">
       <TopBar onOpenSettings={() => setSettingsOpen(true)} />
 
       {!app.isReady ? (
         <main className="app-main">
           <div className="empty-state">
-            <p className="empty-state-desc">Opening local vault…</p>
+            <p className="empty-state-desc">{t.openingVault}</p>
           </div>
         </main>
       ) : app.activeNote ? (
@@ -153,11 +156,11 @@ export default function App() {
               type="button"
               className="fab-new-note"
               data-testid="new-note-btn"
-              aria-label="New note"
+              aria-label={t.newNote}
               onClick={() => void handleCreateBlankNote()}
             >
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-              <span>New Note</span>
+              <span>{t.newNote}</span>
             </button>
           ) : null}
 
@@ -186,5 +189,6 @@ export default function App() {
         onUndo={() => void app.undoLastAction()}
       />
     </div>
+    </LanguageContext.Provider>
   );
 }

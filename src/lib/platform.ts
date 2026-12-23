@@ -27,13 +27,23 @@ export function syncNativeTheme(isDark: boolean): void {
   }
 }
 
+export type ExportFileResult =
+  | { kind: 'web' }
+  | { kind: 'native-ok'; path: string }
+  | { kind: 'native-error'; message: string };
+
 export function downloadTextFile(
   filename: string,
   content: string,
   mimeType: string
-): string | null {
+): ExportFileResult {
   if (typeof window !== 'undefined' && typeof window.FolioAndroid?.exportFile === 'function') {
-    return window.FolioAndroid.exportFile(filename, mimeType, content);
+    const raw = window.FolioAndroid.exportFile(filename, mimeType, content) ?? '';
+    if (raw.startsWith('ERROR:')) {
+      return { kind: 'native-error', message: raw.slice('ERROR:'.length).trim() };
+    }
+    const cleanPath = raw.startsWith('OK:') ? raw.slice('OK:'.length).trim() : raw;
+    return { kind: 'native-ok', path: cleanPath };
   }
 
   const blob = new Blob([content], { type: mimeType });
@@ -45,5 +55,5 @@ export function downloadTextFile(
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  return null;
+  return { kind: 'web' };
 }

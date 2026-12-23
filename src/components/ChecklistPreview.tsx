@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../lib/i18n';
 
 export interface ChecklistPreviewProps {
   body: string;
@@ -12,7 +13,7 @@ const CHECKLIST_LINE_RE = /^(\s*[-*]\s+\[)([ xX])(\])(?:\s+(.*)|\s*)$/;
 const HEADING_RE = /^(#{1,3})\s+(.+)$/;
 const BULLET_RE = /^\s*[-*]\s+(.+)$/;
 const INLINE_CODE_RE = /`([^`]+)`/g;
-const TAG_RE = /(^|[\s(])#([A-Za-z][A-Za-z0-9_-]*)/g;
+const TAG_RE = /(^|[\s(])#(\p{L}[\p{L}\p{N}_-]*)/gu;
 
 interface FenceInfo {
   char: '`' | '~';
@@ -206,11 +207,12 @@ export function ChecklistPreview({
   onToggleChecklist,
   onOpenWikiTarget,
 }: ChecklistPreviewProps) {
+  const { t } = useI18n();
   if (!body.trim()) {
     return (
       <div className="editor-preview" data-testid="editor-preview">
         <p className="preview-paragraph" style={{ color: 'var(--color-fg-muted)' }}>
-          Nothing to preview yet.
+          {t.nothingToPreview}
         </p>
       </div>
     );
@@ -259,7 +261,7 @@ export function ChecklistPreview({
             data-testid={`preview-checkbox-${lineIndex}`}
             checked={isChecked}
             onChange={() => onToggleChecklist(lineIndex)}
-            aria-label={itemText || `Task ${lineIndex + 1}`}
+            aria-label={itemText || t.taskAria(lineIndex + 1)}
           />
           <label
             htmlFor={inputId}
@@ -269,7 +271,7 @@ export function ChecklistPreview({
           >
             {itemText
               ? renderInline(itemText, `check-${lineIndex}`, onOpenWikiTarget)
-              : 'Untitled task'}
+              : t.untitledTask}
           </label>
         </div>
       );

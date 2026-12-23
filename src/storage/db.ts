@@ -15,6 +15,7 @@ const STORE_META = 'meta';
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   defaultEditorMode: 'write',
+  language: 'vi',
 };
 
 interface MetaRecord<T = unknown> {
@@ -104,20 +105,20 @@ function buildStarterData(): { notebook: Notebook; notes: Note[] } {
   const now = Date.now();
   const notebook: Notebook = {
     id: 'nb-fieldnotes',
-    name: 'Fieldnotes',
+    name: 'Sổ ghi chú',
     createdAt: now,
   };
 
   const welcomeNote: Note = {
     id: 'note-welcome',
-    title: 'Welcome to Folio',
+    title: 'Chào mừng đến với Folio',
     body: [
-      'Pocket fieldnotes stored offline on your device.',
+      'Sổ ghi chú bỏ túi lưu hoàn toàn ngoại tuyến trên thiết bị của bạn.',
       '',
-      '- [ ] Explore [[Checklist & Links Guide]]',
-      '- [ ] Capture your first thought with + New Note',
+      '- [ ] Khám phá [[Hướng dẫn Checklist & Liên kết]]',
+      '- [ ] Tạo ghi chú đầu tiên bằng nút + Ghi chú mới',
       '',
-      '#welcome',
+      '#chaomung',
     ].join('\n'),
     notebookId: notebook.id,
     color: 'amber',
@@ -129,15 +130,15 @@ function buildStarterData(): { notebook: Notebook; notes: Note[] } {
 
   const guideNote: Note = {
     id: 'note-guide',
-    title: 'Checklist & Links Guide',
+    title: 'Hướng dẫn Checklist & Liên kết',
     body: [
-      'Tap Preview to toggle tasks and follow links.',
+      'Chạm tab Xem để đánh dấu công việc và mở nhanh các liên kết.',
       '',
-      '- [x] Works 100% offline with local storage',
-      '- [ ] Tap a checkbox to mark it complete',
-      '- [ ] Jump back to [[Welcome to Folio]]',
+      '- [x] Hoạt động 100% ngoại tuyến, lưu trực tiếp trong máy',
+      '- [ ] Chạm vào ô vuông để đánh dấu hoàn thành',
+      '- [ ] Quay lại ghi chú [[Chào mừng đến với Folio]]',
       '',
-      '#guide',
+      '#huongdan',
     ].join('\n'),
     notebookId: notebook.id,
     color: 'default',
@@ -166,7 +167,11 @@ function normalizeSettings(raw: unknown): AppSettings {
     candidate.defaultEditorMode === 'preview'
       ? candidate.defaultEditorMode
       : DEFAULT_SETTINGS.defaultEditorMode;
-  return { theme, defaultEditorMode };
+  const language =
+    candidate.language === 'vi' || candidate.language === 'en'
+      ? candidate.language
+      : DEFAULT_SETTINGS.language;
+  return { theme, defaultEditorMode, language };
 }
 
 export async function initStorage(): Promise<{

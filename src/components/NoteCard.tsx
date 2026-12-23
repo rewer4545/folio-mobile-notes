@@ -1,9 +1,10 @@
 import { CheckSquare, FolderOpen, Pin, RotateCcw, Trash2 } from 'lucide-react';
+import { useI18n } from '../lib/i18n';
 import { extractTags, parseChecklist } from '../lib/markdown';
 import type { NoteCardProps } from '../types/note';
 
-function formatShortDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleDateString(undefined, {
+function formatShortDate(timestamp: number, locale: string): string {
+  return new Date(timestamp).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
@@ -17,10 +18,11 @@ export function NoteCard({
   onRestore,
   onDeleteForever,
 }: NoteCardProps) {
+  const { t } = useI18n();
   const checklist = parseChecklist(note.body);
   const tags = extractTags(note.body);
-  const titleText = note.title.trim() || 'Untitled Note';
-  const excerptText = note.body.trim() || 'Empty note';
+  const titleText = note.title.trim() || t.untitledNote;
+  const excerptText = note.body.trim() || t.emptyNote;
   const progressPct =
     checklist.total > 0 ? Math.round((checklist.completed / checklist.total) * 100) : 0;
 
@@ -31,7 +33,7 @@ export function NoteCard({
         {note.pinned && !isTrash && (
           <span className="note-card-pin-badge">
             <Pin size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Pinned</span>
+            <span>{t.pinnedBadge}</span>
           </span>
         )}
       </div>
@@ -67,7 +69,7 @@ export function NoteCard({
           </span>
         ))}
 
-        <span>{formatShortDate(note.updatedAt)}</span>
+        <span>{formatShortDate(note.updatedAt, t.locale)}</span>
       </div>
     </>
   );
@@ -90,7 +92,7 @@ export function NoteCard({
               onClick={() => onRestore(note.id)}
             >
               <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Restore</span>
+              <span>{t.restore}</span>
             </button>
             <button
               type="button"
@@ -99,7 +101,7 @@ export function NoteCard({
               onClick={() => onDeleteForever(note.id)}
             >
               <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Delete Forever</span>
+              <span>{t.deleteForever}</span>
             </button>
           </div>
         </>
