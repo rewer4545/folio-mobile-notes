@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="20.72"
+        android:translateY="20.72"
+        android:scaleX="0.13"
+        android:scaleY="0.13">
+        <!-- Crisp white note page with deep ink outline -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#0F172A"
+            android:strokeWidth="16"
+            android:strokeLineJoin="round"
+            android:pathData="M136,108C136,94.75 146.75,84 160,84H316L388,156V404C388,417.26 377.26,428 364,428H160C146.75,428 136,417.26 136,404V108Z" />
+        <!-- Folded page corner -->
+        <path
+            android:strokeColor="#0F172A"
+            android:strokeWidth="16"
+            android:strokeLineJoin="round"
+            android:pathData="M316,84V140C316,148.84 323.16,156 332,156H388" />
+        <!-- Title line -->
+        <path
+            android:fillColor="#0F172A"
+            android:pathData="M185,168H275A9,9 0 0,1 275,186H185A9,9 0 0,1 185,168Z" />
+        <!-- Body lines -->
+        <path
+            android:fillColor="#78716C"
+            android:pathData="M183,216H329A7,7 0 0,1 329,230H183A7,7 0 0,1 183,216Z" />
+        <path
+            android:fillColor="#78716C"
+            android:pathData="M183,256H309A7,7 0 0,1 309,270H183A7,7 0 0,1 183,256Z" />
+        <!-- Amber highlighter pen -->
+        <path
+            android:fillColor="#D97706"
+            android:strokeColor="#0F172A"
+            android:strokeWidth="14"
+            android:strokeLineJoin="round"
+            android:pathData="M292,260L364,188L392,216L320,288L276,304L292,260Z" />
+        <!-- Amber tag pill -->
+        <path
+            android:fillColor="#FEF3C7"
+            android:strokeColor="#D97706"
+            android:strokeWidth="10"
+            android:pathData="M188,310H236A12,12 0 0,1 236,334H188A12,12 0 0,1 188,310Z" />
+    </group>
+</vector>
