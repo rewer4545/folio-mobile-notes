@@ -20,11 +20,12 @@ describe('IndexedDB storage (folio_notes_db)', () => {
   it('seeds starter notebook and interconnected notes on first launch only', async () => {
     const initial = await initStorage();
     expect(initial.notebooks).toHaveLength(1);
-    expect(initial.notebooks[0].name).toBe('Fieldnotes');
+    expect(initial.notebooks[0].name).toBe('Sổ ghi chú');
     expect(initial.notes).toHaveLength(2);
     expect(initial.settings).toEqual({
       theme: 'system',
       defaultEditorMode: 'write',
+      language: 'vi',
     });
 
     // Delete all notes permanently and reload
@@ -53,12 +54,13 @@ describe('IndexedDB storage (folio_notes_db)', () => {
     };
     await saveNote(trashed);
 
-    await saveSettings({ theme: 'dark', defaultEditorMode: 'preview' });
+    await saveSettings({ theme: 'dark', defaultEditorMode: 'preview', language: 'en' });
 
     const reloaded = await initStorage();
     expect(reloaded.settings).toEqual({
       theme: 'dark',
       defaultEditorMode: 'preview',
+      language: 'en',
     });
     const foundUpdated = reloaded.notes.find((n) => n.id === note.id);
     expect(foundUpdated?.title).toBe('Updated Fieldnote');

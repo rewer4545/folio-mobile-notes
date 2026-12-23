@@ -69,8 +69,8 @@ describe('NoteList & NoteCard', () => {
       />
     );
 
-    expect(screen.getByRole('heading', { name: 'Pinned' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Recent' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đã ghim' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gần đây' })).toBeInTheDocument();
 
     const cards = screen.getAllByTestId('note-card');
     expect(cards).toHaveLength(2);
@@ -141,8 +141,8 @@ describe('NoteList & NoteCard', () => {
     );
 
     const emptyState = screen.getByTestId('empty-state');
-    expect(emptyState).toHaveTextContent('No notes yet');
-    fireEvent.click(within(emptyState).getByRole('button', { name: 'New Note' }));
+    expect(emptyState).toHaveTextContent('Chưa có ghi chú nào');
+    fireEvent.click(within(emptyState).getByRole('button', { name: 'Ghi chú mới' }));
     expect(onCreateNote).toHaveBeenCalledTimes(1);
   });
 });
@@ -245,7 +245,7 @@ describe('SettingsSheet', () => {
       <SettingsSheet
         isOpen={true}
         onClose={onClose}
-        settings={{ theme: 'light', defaultEditorMode: 'write' }}
+        settings={{ theme: 'light', defaultEditorMode: 'write', language: 'vi' }}
         notes={sampleNotes}
         notebooks={sampleNotebooks}
         onUpdateSettings={onUpdateSettings}
@@ -257,6 +257,9 @@ describe('SettingsSheet', () => {
     const dialog = screen.getByTestId('settings-dialog');
     expect(dialog).toHaveAttribute('role', 'dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    fireEvent.click(screen.getByTestId('lang-en-btn'));
+    expect(onUpdateSettings).toHaveBeenCalledWith({ language: 'en' });
 
     fireEvent.click(screen.getByTestId('theme-dark-btn'));
     expect(onUpdateSettings).toHaveBeenCalledWith({ theme: 'dark' });
@@ -291,7 +294,7 @@ describe('SettingsSheet', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(
-        'Imported 1 new and 0 updated notes (1 new notebooks).'
+        'Đã nhập 1 ghi chú mới và cập nhật 0 ghi chú (1 sổ tay mới).'
       );
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -358,7 +361,7 @@ describe('useNotesApp state & persistence invariants', () => {
       await result.current.trashNote(createdId);
     });
     expect(result.current.activeNoteId).toBeNull();
-    expect(result.current.toast?.undoLabel).toBe('Restore');
+    expect(result.current.toast?.undoLabel).toBe('Khôi phục');
 
     await act(async () => {
       await result.current.openNote(createdId);
@@ -397,7 +400,7 @@ describe('useNotesApp state & persistence invariants', () => {
       await result.current.trashNote(noteId);
     });
 
-    expect(result.current.toast?.undoLabel).toBe('Restore');
+    expect(result.current.toast?.undoLabel).toBe('Khôi phục');
     expect(result.current.filteredNotes.some((n) => n.id === noteId)).toBe(true);
 
     // Permanently deleting the trashed note clears the stale Undo toast

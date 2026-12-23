@@ -73,7 +73,7 @@ async function closeSettingsDialog(page: Page): Promise<void> {
     await page.keyboard.press('Escape');
   }
   if (await dialog.isVisible()) {
-    await dialog.getByRole('button', { name: /close|done/i }).first().click();
+    await dialog.getByRole('button', { name: /đóng|close|done/i }).first().click();
   }
   await expect(dialog).toBeHidden();
 }
@@ -177,9 +177,9 @@ for (const vp of VIEWPORTS) {
     test('Core CRUD, notebooks, search, pinning, and trash/undo/restore/delete', async ({
       page,
     }) => {
-      // Seeded starter notes are visible on first launch
-      await expect(noteCardByTitle(page, 'Welcome to Folio')).toBeVisible();
-      await expect(noteCardByTitle(page, 'Checklist & Links Guide')).toBeVisible();
+      // Seeded starter notes are visible on first launch (Vietnamese default)
+      await expect(noteCardByTitle(page, 'Chào mừng đến với Folio')).toBeVisible();
+      await expect(noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết')).toBeVisible();
 
       // Create & delete a notebook, plus create a persistent notebook "Travel"
       await page.getByTestId('nav-notebooks').click();
@@ -193,7 +193,7 @@ for (const vp of VIEWPORTS) {
       const tempRow = page.getByTestId('notebook-row').filter({ hasText: 'Temp Scratch' });
       await expect(tempRow).toBeVisible();
       await expect(page.getByTestId('notebook-create-input')).toHaveValue('');
-      await tempRow.getByRole('button', { name: /delete|remove/i }).click();
+      await tempRow.getByRole('button', { name: /xóa|delete|remove/i }).click();
       await expect(tempRow).toBeHidden();
 
       // Return to Notes tab and create a note
@@ -232,17 +232,17 @@ for (const vp of VIEWPORTS) {
       await travelRow.getByRole('button', { name: /Travel/i }).first().click();
       await expect(page.getByTestId('notebook-filter-pill')).toBeVisible();
       await expect(createdCard).toBeVisible();
-      await expect(noteCardByTitle(page, 'Checklist & Links Guide')).toBeHidden();
+      await expect(noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết')).toBeHidden();
       await page.getByTestId('notebook-filter-pill').click();
-      await expect(noteCardByTitle(page, 'Checklist & Links Guide')).toBeVisible();
+      await expect(noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết')).toBeVisible();
 
       // Search & clear search
       await page.getByTestId('search-input').fill('Alpine');
       await expect(createdCard).toBeVisible();
-      await expect(noteCardByTitle(page, 'Checklist & Links Guide')).toBeHidden();
+      await expect(noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết')).toBeHidden();
       await page.getByTestId('clear-search-btn').click();
       await expect(page.getByTestId('search-input')).toHaveValue('');
-      await expect(noteCardByTitle(page, 'Checklist & Links Guide')).toBeVisible();
+      await expect(noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết')).toBeVisible();
 
       // Move to Trash & Undo via toast
       await createdCard.click();
@@ -321,10 +321,10 @@ for (const vp of VIEWPORTS) {
       await expect(focusChip).toBeVisible();
       await focusChip.click();
       await expect(fieldGearCard).toBeVisible();
-      await expect(noteCardByTitle(page, 'Welcome to Folio')).toBeHidden();
+      await expect(noteCardByTitle(page, 'Chào mừng đến với Folio')).toBeHidden();
 
       await page.getByTestId('tag-filter-all').click();
-      await expect(noteCardByTitle(page, 'Welcome to Folio')).toBeVisible();
+      await expect(noteCardByTitle(page, 'Chào mừng đến với Folio')).toBeVisible();
 
       // Create Note B ("Trip Hub") and insert [[Field Gear]] via picker
       await page.getByTestId('new-note-btn').click();
@@ -357,18 +357,18 @@ for (const vp of VIEWPORTS) {
     test('SF4 Templates, single-note .md export, Vault .json export & import validation', async ({
       page,
     }) => {
-      // Daily Log template
+      // Daily Log template (Vietnamese default)
       await page.getByTestId('new-note-btn').click();
       await page.getByTestId('toolbar-template-daily-btn').click();
-      await expect(page.getByTestId('editor-title-input')).toHaveValue(/^Daily Log/);
-      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#daily/);
+      await expect(page.getByTestId('editor-title-input')).toHaveValue(/^Nhật ký ngày/);
+      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#nhatky/);
       await page.getByTestId('editor-back-btn').click();
 
       // Checklist template + single-note .md export
       await page.getByTestId('new-note-btn').click();
       await page.getByTestId('toolbar-template-checklist-btn').click();
-      await expect(page.getByTestId('editor-title-input')).toHaveValue(/^Checklist/);
-      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#checklist/);
+      await expect(page.getByTestId('editor-title-input')).toHaveValue(/^Danh sách việc/);
+      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#danhsach/);
 
       await page.getByTestId('editor-more-btn').click();
       const mdDownloadPromise = page.waitForEvent('download');
@@ -378,16 +378,21 @@ for (const vp of VIEWPORTS) {
       const mdPath = await mdDownload.path();
       expect(mdPath).toBeTruthy();
       const mdContent = await readFile(mdPath!, 'utf8');
-      expect(mdContent).toContain('#checklist');
-      expect(mdContent).toContain('## Tasks');
+      expect(mdContent).toContain('#danhsach');
+      expect(mdContent).toContain('## Công việc');
 
       await closeMorePanelIfOpen(page);
       await page.getByTestId('editor-back-btn').click();
 
-      // Vault JSON export
+      // Vault JSON export + language switch check
       await page.getByTestId('open-settings-btn').click();
       const settingsDialog = page.getByTestId('settings-dialog');
       await expect(settingsDialog).toBeVisible();
+
+      await page.getByTestId('lang-en-btn').click();
+      await expect(page.getByTestId('nav-notes')).toContainText('Notes');
+      await page.getByTestId('lang-vi-btn').click();
+      await expect(page.getByTestId('nav-notes')).toContainText('Ghi chú');
 
       const vaultDownloadPromise = page.waitForEvent('download');
       await page.getByTestId('export-vault-btn').click();
@@ -404,8 +409,8 @@ for (const vp of VIEWPORTS) {
       };
       expect(exportedJson.schemaVersion).toBe(1);
       expect(exportedJson.app).toBe('folio');
-      expect(exportedJson.notes.some((n) => n.title.startsWith('Daily Log'))).toBe(true);
-      expect(exportedJson.notes.some((n) => n.title.startsWith('Checklist'))).toBe(true);
+      expect(exportedJson.notes.some((n) => n.title.startsWith('Nhật ký ngày'))).toBe(true);
+      expect(exportedJson.notes.some((n) => n.title.startsWith('Danh sách việc'))).toBe(true);
 
       // Invalid JSON import validation (should surface error gracefully, zero console.error)
       await page.getByTestId('import-vault-input').setInputFiles({
@@ -568,7 +573,7 @@ for (const vp of VIEWPORTS) {
       }
 
       // Open seeded guide note to verify editor layout & touch targets at BOTH 390x844 and 360x800
-      await noteCardByTitle(page, 'Checklist & Links Guide').click();
+      await noteCardByTitle(page, 'Hướng dẫn Checklist & Liên kết').click();
       await expect(page.getByTestId('editor-view')).toBeVisible();
       await assertNoHorizontalOverflow(page);
 

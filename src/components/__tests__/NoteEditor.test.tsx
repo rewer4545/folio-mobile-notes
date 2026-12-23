@@ -164,20 +164,20 @@ describe('NoteEditor', () => {
       'editor-body-input'
     ) as HTMLTextAreaElement;
 
-    expect(titleInput.value).toMatch(/^Daily Log — \d{4}-\d{2}-\d{2}$/);
-    expect(bodyInput.value).toContain('## Top Priorities');
-    expect(bodyInput.value).toContain('- [ ] First priority');
-    expect(bodyInput.value).toContain('#daily');
+    expect(titleInput.value).toMatch(/^Nhật ký ngày — \d{4}-\d{2}-\d{2}$/);
+    expect(bodyInput.value).toContain('## Ưu tiên hàng đầu');
+    expect(bodyInput.value).toContain('- [ ] Ưu tiên 1');
+    expect(bodyInput.value).toContain('#nhatky');
 
     // Reset to blank and verify Checklist template
     fireEvent.change(titleInput, { target: { value: '' } });
     fireEvent.change(bodyInput, { target: { value: '' } });
 
     fireEvent.click(screen.getByTestId('toolbar-template-checklist-btn'));
-    expect(titleInput.value).toMatch(/^Checklist — \d{4}-\d{2}-\d{2}$/);
-    expect(bodyInput.value).toContain('## Tasks');
-    expect(bodyInput.value).toContain('- [ ] Task 1');
-    expect(bodyInput.value).toContain('#checklist');
+    expect(titleInput.value).toMatch(/^Danh sách việc — \d{4}-\d{2}-\d{2}$/);
+    expect(bodyInput.value).toContain('## Công việc');
+    expect(bodyInput.value).toContain('- [ ] Công việc 1');
+    expect(bodyInput.value).toContain('#danhsach');
   });
 
   it('opens WikiLinkPicker on [[ trigger and replaces [[ cleanly without duplicating brackets', async () => {

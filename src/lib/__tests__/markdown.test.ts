@@ -24,7 +24,7 @@ describe('extractTags', () => {
       '~~~',
       '#tilde-fenced',
       '~~~',
-      'Final #Field_Notes',
+      'Final #Field_Notes and #công-việc #Ý-tưởng',
     ].join('\n');
 
     expect(extractTags(body)).toEqual([
@@ -32,6 +32,8 @@ describe('extractTags', () => {
       'paren-tag',
       'work',
       'field_notes',
+      'công-việc',
+      'ý-tưởng',
     ]);
   });
 });
@@ -98,17 +100,25 @@ describe('parseChecklist and toggleChecklistItem', () => {
 });
 
 describe('applyTemplate and formatNoteAsMarkdown', () => {
-  it('generates daily and checklist templates with tasks and tags', () => {
+  it('generates Vietnamese default and English daily and checklist templates with tasks and tags', () => {
     const fixedDate = new Date(2026, 11, 23, 9, 30, 0);
-    const daily = applyTemplate('daily', fixedDate);
-    expect(daily.title).toBe('Daily Log — 2026-12-23');
-    expect(parseChecklist(daily.body).total).toBeGreaterThanOrEqual(2);
-    expect(extractTags(daily.body)).toContain('daily');
+    const dailyVi = applyTemplate('daily', fixedDate);
+    expect(dailyVi.title).toBe('Nhật ký ngày — 2026-12-23');
+    expect(parseChecklist(dailyVi.body).total).toBeGreaterThanOrEqual(2);
+    expect(extractTags(dailyVi.body)).toContain('nhatky');
 
-    const checklist = applyTemplate('checklist', fixedDate);
-    expect(checklist.title).toBe('Checklist — 2026-12-23');
-    expect(parseChecklist(checklist.body).total).toBe(3);
-    expect(extractTags(checklist.body)).toContain('checklist');
+    const checklistVi = applyTemplate('checklist', fixedDate);
+    expect(checklistVi.title).toBe('Danh sách việc — 2026-12-23');
+    expect(parseChecklist(checklistVi.body).total).toBe(3);
+    expect(extractTags(checklistVi.body)).toContain('danhsach');
+
+    const dailyEn = applyTemplate('daily', fixedDate, 'en');
+    expect(dailyEn.title).toBe('Daily Log — 2026-12-23');
+    expect(extractTags(dailyEn.body)).toContain('daily');
+
+    const checklistEn = applyTemplate('checklist', fixedDate, 'en');
+    expect(checklistEn.title).toBe('Checklist — 2026-12-23');
+    expect(extractTags(checklistEn.body)).toContain('checklist');
   });
 
   it('formats a note cleanly as markdown', () => {
@@ -124,10 +134,13 @@ describe('applyTemplate and formatNoteAsMarkdown', () => {
       trashedAt: null,
     };
 
-    const md = formatNoteAsMarkdown(note, 'Fieldnotes');
-    expect(md).toContain('# Field Survey');
-    expect(md).toContain('Notebook: Fieldnotes');
-    expect(md).toContain('- [ ] Measure plot');
+    const mdVi = formatNoteAsMarkdown(note, 'Sổ ghi chú');
+    expect(mdVi).toContain('# Field Survey');
+    expect(mdVi).toContain('Sổ tay: Sổ ghi chú');
+    expect(mdVi).toContain('- [ ] Measure plot');
+
+    const mdEn = formatNoteAsMarkdown(note, 'Fieldnotes', 'en');
+    expect(mdEn).toContain('Notebook: Fieldnotes');
   });
 });
 
