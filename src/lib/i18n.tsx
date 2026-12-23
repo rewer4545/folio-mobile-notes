@@ -105,6 +105,57 @@ export interface Messages {
   importedSummary: (notesAdded: number, notesUpdated: number, notebooksAdded: number) => string;
   invalidVaultFallback: string;
   dismissNotification: string;
+  // AI & Image-to-Note
+  scanImageFabAria: string;
+  aiToolbarBtn: string;
+  imageToolbarBtn: string;
+  aiSettingsSection: string;
+  aiApiKeyLabel: string;
+  aiApiKeyPlaceholder: string;
+  aiApiKeySaved: string;
+  aiApiKeyNotSet: string;
+  aiApiKeyHint: string;
+  aiShowKeyAria: string;
+  aiHideKeyAria: string;
+  aiSaveKeyBtn: string;
+  aiClearKeyBtn: string;
+  aiKeySavedToast: string;
+  aiKeyClearedToast: string;
+  aiModelLabel: string;
+  aiModelGroup: string;
+  imageSheetTitle: string;
+  imageSheetAppendTitle: string;
+  closeImageSheet: string;
+  aiMissingKeyBanner: string;
+  openAiSettingsBtn: string;
+  takePhotoBtn: string;
+  choosePhotoBtn: string;
+  imageReadyMeta: (name: string, kb: number) => string;
+  extractModeLabel: string;
+  modeSmart: string;
+  modeOcr: string;
+  modeReceipt: string;
+  modeChecklist: string;
+  imageCustomPromptLabel: string;
+  imageCustomPromptPlaceholder: string;
+  extractCreateBtn: string;
+  extractAppendBtn: string;
+  extractingBtn: string;
+  imageNoteCreatedToast: string;
+  imageNoteAppendedToast: string;
+  aiAssistTitle: string;
+  closeAiAssist: string;
+  aiActionSummarize: string;
+  aiActionTasks: string;
+  aiActionTags: string;
+  aiActionPolish: string;
+  aiCustomPromptPlaceholder: string;
+  aiRunCustomBtn: string;
+  aiGenerating: string;
+  aiResultLabel: string;
+  aiAppendBtn: string;
+  aiReplaceBtn: string;
+  aiAppliedToast: string;
 }
 
 const VI_MESSAGES: Messages = {
@@ -225,6 +276,57 @@ const VI_MESSAGES: Messages = {
     `Đã nhập ${notesAdded} ghi chú mới và cập nhật ${notesUpdated} ghi chú (${notebooksAdded} sổ tay mới).`,
   invalidVaultFallback: 'File sao lưu không hợp lệ: không thể khôi phục dữ liệu.',
   dismissNotification: 'Đóng thông báo',
+  scanImageFabAria: 'Tạo ghi chú từ ảnh bằng AI',
+  aiToolbarBtn: 'AI',
+  imageToolbarBtn: 'Ảnh',
+  aiSettingsSection: 'Trợ lý AI (Gemini)',
+  aiApiKeyLabel: 'Gemini API Key (lưu cục bộ trên máy)',
+  aiApiKeyPlaceholder: 'Dán khóa AIza... từ Google AI Studio',
+  aiApiKeySaved: 'Đã cấu hình',
+  aiApiKeyNotSet: 'Chưa cấu hình',
+  aiApiKeyHint:
+    'Lấy khóa miễn phí tại aistudio.google.com/apikey. Khóa chỉ lưu trên máy này và không nằm trong file sao lưu .json.',
+  aiShowKeyAria: 'Hiện API Key',
+  aiHideKeyAria: 'Ẩn API Key',
+  aiSaveKeyBtn: 'Lưu khóa',
+  aiClearKeyBtn: 'Xóa khóa',
+  aiKeySavedToast: 'Đã lưu Gemini API Key.',
+  aiKeyClearedToast: 'Đã xóa Gemini API Key.',
+  aiModelLabel: 'Mô hình Gemini',
+  aiModelGroup: 'Chọn mô hình Gemini',
+  imageSheetTitle: 'Tạo ghi chú từ ảnh',
+  imageSheetAppendTitle: 'Trích xuất ảnh vào ghi chú',
+  closeImageSheet: 'Đóng hộp quét ảnh',
+  aiMissingKeyBanner: 'Bạn chưa nhập Gemini API Key để dùng AI đọc ảnh.',
+  openAiSettingsBtn: 'Mở Cài đặt AI',
+  takePhotoBtn: 'Chụp ảnh',
+  choosePhotoBtn: 'Chọn ảnh',
+  imageReadyMeta: (name, kb) => `${name} (${kb} KB)`,
+  extractModeLabel: 'Kiểu trích xuất',
+  modeSmart: 'Thông minh',
+  modeOcr: 'Đọc chữ OCR',
+  modeReceipt: 'Hóa đơn',
+  modeChecklist: 'Checklist',
+  imageCustomPromptLabel: 'Yêu cầu thêm (tuỳ chọn)',
+  imageCustomPromptPlaceholder: 'VD: Dịch sang tiếng Việt, chỉ lấy số điện thoại...',
+  extractCreateBtn: 'Tạo ghi chú bằng AI',
+  extractAppendBtn: 'Trích xuất & chèn vào ghi chú',
+  extractingBtn: 'AI đang phân tích ảnh...',
+  imageNoteCreatedToast: 'Đã tạo ghi chú từ ảnh.',
+  imageNoteAppendedToast: 'Đã chèn nội dung từ ảnh vào ghi chú.',
+  aiAssistTitle: 'Trợ lý AI',
+  closeAiAssist: 'Đóng trợ lý AI',
+  aiActionSummarize: 'Tóm tắt',
+  aiActionTasks: 'Tạo checklist',
+  aiActionTags: 'Gợi ý #thẻ',
+  aiActionPolish: 'Làm gọn văn bản',
+  aiCustomPromptPlaceholder: 'Hoặc nhập yêu cầu riêng cho AI...',
+  aiRunCustomBtn: 'Gửi AI',
+  aiGenerating: 'AI đang xử lý...',
+  aiResultLabel: 'Kết quả gợi ý từ AI',
+  aiAppendBtn: 'Chèn vào cuối',
+  aiReplaceBtn: 'Thay nội dung',
+  aiAppliedToast: 'Đã áp dụng nội dung từ AI.',
 };
 
 const EN_MESSAGES: Messages = {
@@ -332,6 +434,57 @@ const EN_MESSAGES: Messages = {
     `Imported ${notesAdded} new and ${notesUpdated} updated notes (${notebooksAdded} new notebooks).`,
   invalidVaultFallback: 'Invalid vault file: failed to import backup.',
   dismissNotification: 'Dismiss notification',
+  scanImageFabAria: 'Create note from image with AI',
+  aiToolbarBtn: 'AI',
+  imageToolbarBtn: 'From Image',
+  aiSettingsSection: 'AI Assistant (Gemini)',
+  aiApiKeyLabel: 'Gemini API Key (stored locally on device)',
+  aiApiKeyPlaceholder: 'Paste AIza... key from Google AI Studio',
+  aiApiKeySaved: 'Configured',
+  aiApiKeyNotSet: 'Not configured',
+  aiApiKeyHint:
+    'Get a free key at aistudio.google.com/apikey. Stored only on this device and excluded from .json backups.',
+  aiShowKeyAria: 'Show API key',
+  aiHideKeyAria: 'Hide API key',
+  aiSaveKeyBtn: 'Save key',
+  aiClearKeyBtn: 'Clear',
+  aiKeySavedToast: 'Gemini API Key saved.',
+  aiKeyClearedToast: 'Gemini API Key cleared.',
+  aiModelLabel: 'Gemini Model',
+  aiModelGroup: 'Select Gemini model',
+  imageSheetTitle: 'Create Note from Image',
+  imageSheetAppendTitle: 'Extract Image into Note',
+  closeImageSheet: 'Close image scanner',
+  aiMissingKeyBanner: 'Enter your Gemini API Key to extract notes from images.',
+  openAiSettingsBtn: 'Open AI Settings',
+  takePhotoBtn: 'Take Photo',
+  choosePhotoBtn: 'Choose Image',
+  imageReadyMeta: (name, kb) => `${name} (${kb} KB)`,
+  extractModeLabel: 'Extraction Mode',
+  modeSmart: 'Smart Note',
+  modeOcr: 'Clean OCR',
+  modeReceipt: 'Receipt',
+  modeChecklist: 'Checklist',
+  imageCustomPromptLabel: 'Extra instruction (optional)',
+  imageCustomPromptPlaceholder: 'e.g. Translate to English, extract phone numbers...',
+  extractCreateBtn: 'Create Note with AI',
+  extractAppendBtn: 'Extract & Append to Note',
+  extractingBtn: 'AI is reading image...',
+  imageNoteCreatedToast: 'Created note from image.',
+  imageNoteAppendedToast: 'Appended extracted content from image.',
+  aiAssistTitle: 'AI Assistant',
+  closeAiAssist: 'Close AI assistant',
+  aiActionSummarize: 'Summarize',
+  aiActionTasks: 'Extract Tasks',
+  aiActionTags: 'Suggest #tags',
+  aiActionPolish: 'Polish & Format',
+  aiCustomPromptPlaceholder: 'Or ask AI anything about this note...',
+  aiRunCustomBtn: 'Ask AI',
+  aiGenerating: 'AI is working...',
+  aiResultLabel: 'AI Suggestion',
+  aiAppendBtn: 'Append to Note',
+  aiReplaceBtn: 'Replace Body',
+  aiAppliedToast: 'Applied AI suggestion.',
 };
 
 export const MESSAGES: Record<AppLanguage, Messages> = {

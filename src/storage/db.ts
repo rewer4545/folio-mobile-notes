@@ -1,5 +1,7 @@
 import type {
+  AiConfig,
   AppSettings,
+  GeminiModelId,
   Note,
   Notebook,
   VaultExportV1,
@@ -17,6 +19,17 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultEditorMode: 'write',
   language: 'vi',
 };
+
+const DEFAULT_AI_CONFIG: AiConfig = {
+  apiKey: '',
+  model: 'gemini-4-hydrogen',
+};
+
+const VALID_MODELS = new Set<GeminiModelId>([
+  'gemini-4-hydrogen',
+  'gemini-3.5-flash-lite',
+  'gemini-4-argon',
+]);
 
 interface MetaRecord<T = unknown> {
   key: string;
@@ -174,10 +187,24 @@ function normalizeSettings(raw: unknown): AppSettings {
   return { theme, defaultEditorMode, language };
 }
 
+function normalizeAiConfig(raw: unknown): AiConfig {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_AI_CONFIG };
+  }
+  const candidate = raw as Partial<AiConfig>;
+  const apiKey = typeof candidate.apiKey === 'string' ? candidate.apiKey.trim() : '';
+  const model =
+    typeof candidate.model === 'string' && VALID_MODELS.has(candidate.model as GeminiModelId)
+      ? (candidate.model as GeminiModelId)
+      : DEFAULT_AI_CONFIG.model;
+  return { apiKey, model };
+}
+
 export async function initStorage(): Promise<{
   notes: Note[];
   notebooks: Notebook[];
   settings: AppSettings;
+  aiConfig: AiConfig;
 }> {
   const db = await openDatabase();
   const tx = db.transaction([STORE_NOTES, STORE_NOTEBOOKS, STORE_META], 'readwrite');
@@ -185,12 +212,14 @@ export async function initStorage(): Promise<{
   const notebooksStore = tx.objectStore(STORE_NOTEBOOKS);
   const metaStore = tx.objectStore(STORE_META);
 
-  const [initializedMeta, settingsMeta] = await Promise.all([
+  const [initializedMeta, settingsMeta, aiConfigMeta] = await Promise.all([
     requestToPromise<MetaRecord<boolean> | undefined>(metaStore.get('initialized')),
     requestToPromise<MetaRecord<AppSettings> | undefined>(metaStore.get('settings')),
+    requestToPromise<MetaRecord<AiConfig> | undefined>(metaStore.get('ai_config')),
   ]);
 
   let settings = normalizeSettings(settingsMeta?.value);
+  const aiConfig = normalizeAiConfig(aiConfigMeta?.value);
 
   if (initializedMeta?.value !== true) {
     const { notebook, notes } = buildStarterData();
@@ -217,6 +246,7 @@ export async function initStorage(): Promise<{
     notes,
     notebooks,
     settings,
+    aiConfig,
   };
 }
 
@@ -282,6 +312,16 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
   tx.objectStore(STORE_META).put({
     key: 'settings',
     value: normalizeSettings(settings),
+  });
+  await transactionDone(tx);
+}
+
+export async function saveAiConfig(config: AiConfig): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction([STORE_META], 'readwrite');
+  tx.objectStore(STORE_META).put({
+    key: 'ai_config',
+    value: normalizeAiConfig(config),
   });
   await transactionDone(tx);
 }

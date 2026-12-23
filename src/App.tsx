@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Camera, Plus } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { FilterBar } from './components/FilterBar';
+import { ImageToNoteSheet } from './components/ImageToNoteSheet';
 import { NoteEditor } from './components/NoteEditor';
 import { NoteList } from './components/NoteList';
 import { NotebookSheet } from './components/NotebookSheet';
@@ -14,6 +15,7 @@ import { getMessages, LanguageContext } from './lib/i18n';
 export default function App() {
   const app = useNotesApp();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [imageSheetOpen, setImageSheetOpen] = useState(false);
   const t = getMessages(app.settings.language);
 
   const trashCount = app.notes.filter((n) => n.trashedAt !== null).length;
@@ -41,6 +43,10 @@ export default function App() {
         setSettingsOpen(false);
         return true;
       }
+      if (imageSheetOpen) {
+        setImageSheetOpen(false);
+        return true;
+      }
       if (document.querySelector('[role="dialog"]')) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         return true;
@@ -58,7 +64,7 @@ export default function App() {
     return () => {
       delete window.__folioHandleBack;
     };
-  }, [app, settingsOpen]);
+  }, [app, settingsOpen, imageSheetOpen]);
 
   return (
     <LanguageContext.Provider value={app.settings.language}>
@@ -79,6 +85,7 @@ export default function App() {
             allNotes={app.notes}
             notebooks={app.notebooks}
             editorMode={app.editorMode}
+            aiConfig={app.aiConfig}
             onChangeMode={app.setEditorMode}
             onBack={handleBackFromEditor}
             onUpdateNote={app.updateNote}
@@ -90,6 +97,7 @@ export default function App() {
               await app.openOrCreateWikiTarget(target);
             }}
             onOpenNote={app.openNote}
+            onOpenSettings={() => setSettingsOpen(true)}
             onNotify={app.showToast}
           />
         </main>
@@ -152,16 +160,27 @@ export default function App() {
           </main>
 
           {app.activeTab === 'notes' || app.activeTab === 'notebooks' ? (
-            <button
-              type="button"
-              className="fab-new-note"
-              data-testid="new-note-btn"
-              aria-label={t.newNote}
-              onClick={() => void handleCreateBlankNote()}
-            >
-              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t.newNote}</span>
-            </button>
+            <div className="fab-group">
+              <button
+                type="button"
+                className="fab-scan-image"
+                data-testid="scan-image-btn"
+                aria-label={t.scanImageFabAria}
+                onClick={() => setImageSheetOpen(true)}
+              >
+                <Camera size={20} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="fab-new-note"
+                data-testid="new-note-btn"
+                aria-label={t.newNote}
+                onClick={() => void handleCreateBlankNote()}
+              >
+                <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{t.newNote}</span>
+              </button>
+            </div>
           ) : null}
 
           <BottomNav
@@ -176,11 +195,29 @@ export default function App() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         settings={app.settings}
+        aiConfig={app.aiConfig}
         notes={app.notes}
         notebooks={app.notebooks}
         onUpdateSettings={app.updateSettings}
+        onUpdateAiConfig={app.updateAiConfig}
         onImportVaultJson={app.importVaultJson}
         onNotify={app.showToast}
+      />
+
+      <ImageToNoteSheet
+        isOpen={imageSheetOpen}
+        mode="create"
+        aiConfig={app.aiConfig}
+        onClose={() => setImageSheetOpen(false)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onExtracted={async (title, body) => {
+          await app.createNote({
+            title,
+            body,
+            notebookId: app.selectedNotebookId,
+          });
+          app.showToast(t.imageNoteCreatedToast);
+        }}
       />
 
       <Toast

@@ -7,6 +7,7 @@ import {
 import {
   ArrowLeft,
   CalendarDays,
+  Camera,
   Check,
   CheckSquare,
   Download,
@@ -14,20 +15,24 @@ import {
   ListTodo,
   MoreHorizontal,
   Pin,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { applyTemplate, formatNoteAsMarkdown } from '../lib/markdown';
 import { downloadTextFile } from '../lib/platform';
 import type {
+  AiConfig,
   EditorMode,
   Note,
   Notebook,
   NoteColor,
   NoteTemplateId,
 } from '../types/note';
+import { AiAssistSheet } from './AiAssistSheet';
 import { BacklinksPanel } from './BacklinksPanel';
 import { ChecklistPreview } from './ChecklistPreview';
+import { ImageToNoteSheet } from './ImageToNoteSheet';
 import { WikiLinkPicker } from './WikiLinkPicker';
 
 export interface NoteEditorProps {
@@ -35,6 +40,7 @@ export interface NoteEditorProps {
   allNotes: Note[];
   notebooks: Notebook[];
   editorMode: EditorMode;
+  aiConfig?: AiConfig;
   onChangeMode: (mode: EditorMode) => Promise<void>;
   onBack: () => Promise<void>;
   onUpdateNote: (
@@ -47,6 +53,7 @@ export interface NoteEditorProps {
   onToggleChecklist: (id: string, lineIndex: number) => Promise<void>;
   onOpenWikiTarget: (title: string) => Promise<void>;
   onOpenNote: (id: string) => Promise<void>;
+  onOpenSettings?: () => void;
   onNotify: (message: string) => void;
 }
 
@@ -61,11 +68,17 @@ function sanitizeFileName(title: string): string {
   return `${cleaned || 'untitled-note'}.md`;
 }
 
+const DEFAULT_AI_CONFIG: AiConfig = {
+  apiKey: '',
+  model: 'gemini-4-hydrogen',
+};
+
 export function NoteEditor({
   note,
   allNotes,
   notebooks,
   editorMode,
+  aiConfig = DEFAULT_AI_CONFIG,
   onChangeMode,
   onBack,
   onUpdateNote,
@@ -75,11 +88,14 @@ export function NoteEditor({
   onToggleChecklist,
   onOpenWikiTarget,
   onOpenNote,
+  onOpenSettings,
   onNotify,
 }: NoteEditorProps) {
   const { language, t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingCursorRef = useRef<number | null>(null);
   const pickerTriggerRangeRef = useRef<{ start: number; end: number } | null>(
@@ -361,6 +377,24 @@ export function NoteEditor({
             </button>
             <button
               type="button"
+              className="toolbar-btn toolbar-btn--ai"
+              data-testid="toolbar-ai-btn"
+              onClick={() => setAiOpen(true)}
+            >
+              <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.aiToolbarBtn}</span>
+            </button>
+            <button
+              type="button"
+              className="toolbar-btn toolbar-btn--ai"
+              data-testid="toolbar-image-btn"
+              onClick={() => setImageOpen(true)}
+            >
+              <Camera size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.imageToolbarBtn}</span>
+            </button>
+            <button
+              type="button"
               className="toolbar-btn"
               data-testid="toolbar-template-daily-btn"
               onClick={() => handleApplyTemplate('daily')}
@@ -431,6 +465,42 @@ export function NoteEditor({
         currentNoteId={note.id}
         onSelectTitle={handleSelectWikiTitle}
         onClose={handleClosePicker}
+      />
+
+      <AiAssistSheet
+        isOpen={aiOpen}
+        noteTitle={note.title}
+        noteBody={note.body}
+        aiConfig={aiConfig}
+        onClose={() => setAiOpen(false)}
+        onOpenSettings={() => onOpenSettings?.()}
+        onApplyAppend={(text) => {
+          const nextBody = note.body.trim()
+            ? `${note.body.trimEnd()}\n\n${text}`
+            : text;
+          onUpdateNote(note.id, { body: nextBody });
+          onNotify(t.aiAppliedToast);
+        }}
+        onApplyReplace={(text) => {
+          onUpdateNote(note.id, { body: text });
+          onNotify(t.aiAppliedToast);
+        }}
+      />
+
+      <ImageToNoteSheet
+        isOpen={imageOpen}
+        mode="append"
+        aiConfig={aiConfig}
+        onClose={() => setImageOpen(false)}
+        onOpenSettings={() => onOpenSettings?.()}
+        onExtracted={(extractedTitle, extractedBody) => {
+          const nextTitle = note.title.trim() ? note.title : extractedTitle;
+          const nextBody = note.body.trim()
+            ? `${note.body.trimEnd()}\n\n${extractedBody}`
+            : extractedBody;
+          onUpdateNote(note.id, { title: nextTitle, body: nextBody });
+          onNotify(t.imageNoteAppendedToast);
+        }}
       />
     </section>
   );

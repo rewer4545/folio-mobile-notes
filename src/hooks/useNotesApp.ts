@@ -9,11 +9,13 @@ import {
   emptyTrash as emptyTrashDb,
   importVault,
   initStorage,
+  saveAiConfig,
   saveNote,
   saveNotebook,
   saveSettings,
 } from '../storage/db';
 import type {
+  AiConfig,
   AppSettings,
   CreateNoteInitial,
   EditorMode,
@@ -28,6 +30,11 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   defaultEditorMode: 'write',
   language: 'vi',
+};
+
+const DEFAULT_AI_CONFIG: AiConfig = {
+  apiKey: '',
+  model: 'gemini-4-hydrogen',
 };
 
 const AUTOSAVE_DEBOUNCE_MS = 250;
@@ -49,6 +56,7 @@ export function useNotesApp(): UseNotesAppResult {
   const [notes, setNotes] = useState<Note[]>([]);
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [aiConfig, setAiConfig] = useState<AiConfig>(DEFAULT_AI_CONFIG);
   const [isReady, setIsReady] = useState(false);
 
   const [activeTab, setActiveTab] = useState<NavTab>('notes');
@@ -61,6 +69,7 @@ export function useNotesApp(): UseNotesAppResult {
 
   const notesRef = useRef<Note[]>(notes);
   const settingsRef = useRef<AppSettings>(settings);
+  const aiConfigRef = useRef<AiConfig>(aiConfig);
   const activeNoteIdRef = useRef<string | null>(activeNoteId);
   const dirtyNoteIdsRef = useRef<Set<string>>(new Set());
   const saveTimerRef = useRef<number | null>(null);
@@ -70,6 +79,7 @@ export function useNotesApp(): UseNotesAppResult {
 
   notesRef.current = notes;
   settingsRef.current = settings;
+  aiConfigRef.current = aiConfig;
   activeNoteIdRef.current = activeNoteId;
 
   const commitNotes = useCallback((updater: (prev: Note[]) => Note[]): Note[] => {
@@ -147,9 +157,11 @@ export function useNotesApp(): UseNotesAppResult {
       if (cancelled) return;
       notesRef.current = data.notes;
       settingsRef.current = data.settings;
+      aiConfigRef.current = data.aiConfig;
       setNotes(data.notes);
       setNotebooks(data.notebooks);
       setSettings(data.settings);
+      setAiConfig(data.aiConfig);
       setEditorModeState(data.settings.defaultEditorMode);
       setIsReady(true);
     });
@@ -512,6 +524,16 @@ export function useNotesApp(): UseNotesAppResult {
     await saveSettings(next);
   }, []);
 
+  const updateAiConfig = useCallback(async (patch: Partial<AiConfig>): Promise<void> => {
+    const next: AiConfig = {
+      ...aiConfigRef.current,
+      ...patch,
+    };
+    aiConfigRef.current = next;
+    setAiConfig(next);
+    await saveAiConfig(next);
+  }, []);
+
   const importVaultJson = useCallback(
     async (
       rawJson: string
@@ -553,6 +575,7 @@ export function useNotesApp(): UseNotesAppResult {
     filteredNotes,
     notebooks,
     settings,
+    aiConfig,
     allTags,
     isReady,
     activeTab,
@@ -582,6 +605,7 @@ export function useNotesApp(): UseNotesAppResult {
     createNotebook,
     deleteNotebook,
     updateSettings,
+    updateAiConfig,
     importVaultJson,
     dismissToast,
     undoLastAction,

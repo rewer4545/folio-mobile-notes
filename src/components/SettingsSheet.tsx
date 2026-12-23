@@ -1,8 +1,14 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
-import { Download, Globe, Moon, Sun, Upload, X } from 'lucide-react';
+import { Download, Eye, EyeOff, Globe, Moon, Sparkles, Sun, Upload, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { downloadTextFile } from '../lib/platform';
-import type { SettingsSheetProps, VaultExportV1 } from '../types/note';
+import type { GeminiModelId, SettingsSheetProps, VaultExportV1 } from '../types/note';
+
+const GEMINI_MODELS: Array<{ id: GeminiModelId; label: string }> = [
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen' },
+  { id: 'gemini-3.5-flash-lite', label: '3.5 Flash-Lite' },
+  { id: 'gemini-4-argon', label: 'Gemini 4 Argon' },
+];
 
 async function readFileAsText(file: File): Promise<string> {
   if (typeof file.text === 'function') {
@@ -27,9 +33,11 @@ export function SettingsSheet({
   isOpen,
   onClose,
   settings,
+  aiConfig,
   notes,
   notebooks,
   onUpdateSettings,
+  onUpdateAiConfig,
   onImportVaultJson,
   onNotify,
 }: SettingsSheetProps) {
@@ -38,6 +46,8 @@ export function SettingsSheet({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const [apiKeyDraft, setApiKeyDraft] = useState(aiConfig.apiKey);
+  const [showApiKey, setShowApiKey] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -47,6 +57,8 @@ export function SettingsSheet({
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setApiKeyDraft(aiConfig.apiKey);
+    setShowApiKey(false);
     setImportError(null);
     setImportSuccess(null);
 
@@ -67,7 +79,7 @@ export function SettingsSheet({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, aiConfig.apiKey]);
 
   if (!isOpen) {
     return null;
@@ -252,6 +264,105 @@ export function SettingsSheet({
             >
               <span>{t.previewMode}</span>
             </button>
+          </div>
+        </div>
+
+        <div className="sheet-section">
+          <div className="sheet-header">
+            <span className="field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.aiSettingsSection}</span>
+            </span>
+            <span
+              className={`ai-status-pill${aiConfig.apiKey.trim() ? ' ai-status-pill--ready' : ''}`}
+              data-testid="ai-key-status"
+            >
+              {aiConfig.apiKey.trim() ? t.aiApiKeySaved : t.aiApiKeyNotSet}
+            </span>
+          </div>
+
+          <label className="field-label" htmlFor="gemini-api-key-input" style={{ fontSize: '0.8125rem' }}>
+            {t.aiApiKeyLabel}
+          </label>
+          <div className="ai-key-row">
+            <input
+              id="gemini-api-key-input"
+              type={showApiKey ? 'text' : 'password'}
+              className="text-input"
+              data-testid="ai-apikey-input"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={t.aiApiKeyPlaceholder}
+              value={apiKeyDraft}
+              onChange={(e) => setApiKeyDraft(e.target.value)}
+            />
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={showApiKey ? t.aiHideKeyAria : t.aiShowKeyAria}
+              onClick={() => setShowApiKey((prev) => !prev)}
+            >
+              {showApiKey ? (
+                <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <div className="option-row">
+            <button
+              type="button"
+              className="btn btn-sm btn-accent"
+              data-testid="ai-save-key-btn"
+              onClick={() => {
+                const cleaned = apiKeyDraft.trim();
+                void onUpdateAiConfig({ apiKey: cleaned }).then(() => {
+                  onNotify(cleaned ? t.aiKeySavedToast : t.aiKeyClearedToast);
+                });
+              }}
+            >
+              <span>{t.aiSaveKeyBtn}</span>
+            </button>
+            {aiConfig.apiKey.trim() && (
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                data-testid="ai-clear-key-btn"
+                onClick={() => {
+                  setApiKeyDraft('');
+                  void onUpdateAiConfig({ apiKey: '' }).then(() => {
+                    onNotify(t.aiKeyClearedToast);
+                  });
+                }}
+              >
+                <span>{t.aiClearKeyBtn}</span>
+              </button>
+            )}
+          </div>
+
+          <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--color-fg-muted)' }}>
+            {t.aiApiKeyHint}
+          </p>
+
+          <span className="field-label" style={{ fontSize: '0.8125rem', marginTop: '4px' }}>
+            {t.aiModelLabel}
+          </span>
+          <div className="option-row" role="group" aria-label={t.aiModelGroup}>
+            {GEMINI_MODELS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`btn btn-sm${aiConfig.model === item.id ? ' btn-accent' : ''}`}
+                data-testid={`ai-model-${item.id}`}
+                aria-pressed={aiConfig.model === item.id}
+                onClick={() => {
+                  void onUpdateAiConfig({ model: item.id });
+                }}
+              >
+                <span>{item.label}</span>
+              </button>
+            ))}
           </div>
         </div>
 

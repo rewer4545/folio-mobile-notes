@@ -1,6 +1,9 @@
 export type NoteColor = 'default' | 'amber' | 'sage' | 'sky' | 'rose';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type AppLanguage = 'vi' | 'en';
+export type GeminiModelId = 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite' | 'gemini-4-argon';
+export type ImageExtractMode = 'smart' | 'ocr' | 'receipt' | 'checklist';
+export type NoteAiAction = 'summarize' | 'tasks' | 'tags' | 'polish' | 'custom';
 export type NavTab = 'notes' | 'notebooks' | 'trash';
 export type EditorMode = 'write' | 'preview';
 export type NoteTemplateId = 'daily' | 'checklist';
@@ -27,6 +30,17 @@ export interface AppSettings {
   theme: ThemeMode;
   defaultEditorMode: EditorMode;
   language: AppLanguage;
+}
+
+export interface AiConfig {
+  apiKey: string;
+  model: GeminiModelId;
+}
+
+export interface ExtractedNoteDraft {
+  title: string;
+  body: string;
+  tags: string[];
 }
 
 export interface ChecklistItem {
@@ -74,6 +88,7 @@ export interface UseNotesAppResult {
   filteredNotes: Note[];
   notebooks: Notebook[];
   settings: AppSettings;
+  aiConfig: AiConfig;
   allTags: Array<{ tag: string; count: number }>;
   isReady: boolean;
   activeTab: NavTab;
@@ -103,6 +118,7 @@ export interface UseNotesAppResult {
   createNotebook: (name: string) => Promise<Notebook | null>;
   deleteNotebook: (id: string) => Promise<void>;
   updateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  updateAiConfig: (patch: Partial<AiConfig>) => Promise<void>;
   importVaultJson: (rawJson: string) => Promise<{ notesAdded: number; notesUpdated: number; notebooksAdded: number }>;
   dismissToast: () => void;
   undoLastAction: () => Promise<void>;
@@ -164,9 +180,11 @@ export interface SettingsSheetProps {
   isOpen: boolean;
   onClose: () => void;
   settings: AppSettings;
+  aiConfig: AiConfig;
   notes: Note[];
   notebooks: Notebook[];
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  onUpdateAiConfig: (patch: Partial<AiConfig>) => Promise<void>;
   onImportVaultJson: (rawJson: string) => Promise<{ notesAdded: number; notesUpdated: number; notebooksAdded: number }>;
   onNotify: (message: string) => void;
 }
