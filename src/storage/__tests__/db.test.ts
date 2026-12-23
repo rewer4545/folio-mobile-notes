@@ -6,6 +6,7 @@ import {
   importVault,
   initStorage,
   resetStorageForTests,
+  saveAiConfig,
   saveNote,
   saveNotebook,
   saveSettings,
@@ -55,12 +56,17 @@ describe('IndexedDB storage (folio_notes_db)', () => {
     await saveNote(trashed);
 
     await saveSettings({ theme: 'dark', defaultEditorMode: 'preview', language: 'en' });
+    await saveAiConfig({ apiKey: 'AIza-local-key', model: 'gemini-3.5-flash-lite' });
 
     const reloaded = await initStorage();
     expect(reloaded.settings).toEqual({
       theme: 'dark',
       defaultEditorMode: 'preview',
       language: 'en',
+    });
+    expect(reloaded.aiConfig).toEqual({
+      apiKey: 'AIza-local-key',
+      model: 'gemini-3.5-flash-lite',
     });
     const foundUpdated = reloaded.notes.find((n) => n.id === note.id);
     expect(foundUpdated?.title).toBe('Updated Fieldnote');

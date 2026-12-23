@@ -223,6 +223,7 @@ describe('SettingsSheet', () => {
   it('validates valid and invalid vault JSON imports and supports theme + export', async () => {
     const onClose = vi.fn();
     const onUpdateSettings = vi.fn().mockResolvedValue(undefined);
+    const onUpdateAiConfig = vi.fn().mockResolvedValue(undefined);
     const onNotify = vi.fn();
     const onImportVaultJson = vi.fn(async (raw: string) => {
       const parsed = JSON.parse(raw) as Partial<VaultExportV1>;
@@ -246,9 +247,11 @@ describe('SettingsSheet', () => {
         isOpen={true}
         onClose={onClose}
         settings={{ theme: 'light', defaultEditorMode: 'write', language: 'vi' }}
+        aiConfig={{ apiKey: '', model: 'gemini-4-hydrogen' }}
         notes={sampleNotes}
         notebooks={sampleNotebooks}
         onUpdateSettings={onUpdateSettings}
+        onUpdateAiConfig={onUpdateAiConfig}
         onImportVaultJson={onImportVaultJson}
         onNotify={onNotify}
       />
@@ -260,6 +263,15 @@ describe('SettingsSheet', () => {
 
     fireEvent.click(screen.getByTestId('lang-en-btn'));
     expect(onUpdateSettings).toHaveBeenCalledWith({ language: 'en' });
+
+    fireEvent.change(screen.getByTestId('ai-apikey-input'), {
+      target: { value: 'AIza-sample-key' },
+    });
+    fireEvent.click(screen.getByTestId('ai-save-key-btn'));
+    expect(onUpdateAiConfig).toHaveBeenCalledWith({ apiKey: 'AIza-sample-key' });
+
+    fireEvent.click(screen.getByTestId('ai-model-gemini-3.5-flash-lite'));
+    expect(onUpdateAiConfig).toHaveBeenCalledWith({ model: 'gemini-3.5-flash-lite' });
 
     fireEvent.click(screen.getByTestId('theme-dark-btn'));
     expect(onUpdateSettings).toHaveBeenCalledWith({ theme: 'dark' });

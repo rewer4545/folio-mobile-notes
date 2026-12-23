@@ -541,16 +541,24 @@ for (const vp of VIEWPORTS) {
         viewport,
         'new-note-btn'
       );
+      const scanFabBox = await assertInsideViewport(
+        page.getByTestId('scan-image-btn'),
+        viewport,
+        'scan-image-btn'
+      );
       await assertInsideViewport(page.getByTestId('search-input'), viewport, 'search-input');
 
       assertNoBoxOverlap(fabBox, bottomNavBox, 'new-note-btn and bottom-nav');
       assertNoBoxOverlap(fabBox, headerBox, 'new-note-btn and app-header');
+      assertNoBoxOverlap(scanFabBox, bottomNavBox, 'scan-image-btn and bottom-nav');
+      assertNoBoxOverlap(scanFabBox, fabBox, 'scan-image-btn and new-note-btn');
 
       await assertTouchTarget(page.getByTestId('open-settings-btn'), 'open-settings-btn');
       await assertTouchTarget(page.getByTestId('nav-notes'), 'nav-notes');
       await assertTouchTarget(page.getByTestId('nav-notebooks'), 'nav-notebooks');
       await assertTouchTarget(page.getByTestId('nav-trash'), 'nav-trash');
       await assertTouchTarget(page.getByTestId('new-note-btn'), 'new-note-btn');
+      await assertTouchTarget(page.getByTestId('scan-image-btn'), 'scan-image-btn');
       await assertTouchTarget(page.getByTestId('tag-filter-all'), 'tag-filter-all');
 
       if (vp.width === 390) {
@@ -641,6 +649,82 @@ for (const vp of VIEWPORTS) {
           path: 'test-results/screenshots/editor-preview-390.png',
         });
       }
+    });
+
+    test('SF5 Gemini AI: create structured note from image, editor AI assist, and key excluded from vault export', async ({
+      page,
+    }) => {
+      // 1. Opening image scanner before setting API key shows guidance banner jumping to Settings
+      await page.getByTestId('scan-image-btn').click();
+      await expect(page.getByTestId('image-to-note-dialog')).toBeVisible();
+      await expect(page.getByTestId('ai-missing-key-banner')).toBeVisible();
+      await page.getByTestId('open-ai-settings-from-image-btn').click();
+
+      // 2. Save local Gemini API Key & choose model in Settings
+      await expect(page.getByTestId('settings-dialog')).toBeVisible();
+      await page.getByTestId('ai-apikey-input').fill('AIza-e2e-secret-never-export');
+      await page.getByTestId('ai-save-key-btn').click();
+      await expect(page.getByTestId('ai-key-status')).toContainText('Đã cấu hình');
+      await page.getByTestId('ai-model-gemini-3.5-flash-lite').click();
+
+      // 3. Confirm vault backup JSON never leaks the API key
+      const vaultDownloadPromise = page.waitForEvent('download');
+      await page.getByTestId('export-vault-btn').click();
+      const vaultDownload = await vaultDownloadPromise;
+      const vaultRaw = await readFile((await vaultDownload.path())!, 'utf8');
+      expect(vaultRaw).not.toContain('AIza-e2e-secret-never-export');
+      await closeSettingsDialog(page);
+
+      // 4. Register deterministic local AI mock and test Image -> Structured Note
+      await page.evaluate(() => {
+        window.__folioAiMock = async (req) => {
+          if (req.kind === 'image') {
+            return JSON.stringify({
+              title: 'Hóa đơn cà phê',
+              body: '## Chi tiết\n- Cà phê sữa đá: 39.000đ\n- [ ] Ghi vào sổ chi tiêu tháng',
+              tags: ['hoadon', 'chi-tiêu'],
+            });
+          }
+          return '## Tóm tắt nhanh\n- Tổng cộng 39.000đ cho cà phê sữa đá.';
+        };
+      });
+
+      const tinyPng = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64'
+      );
+
+      await page.getByTestId('scan-image-btn').click();
+      await expect(page.getByTestId('ai-missing-key-banner')).toBeHidden();
+      await page.getByTestId('image-gallery-input').setInputFiles({
+        name: 'coffee-receipt.png',
+        mimeType: 'image/png',
+        buffer: tinyPng,
+      });
+      await expect(page.getByTestId('image-preview-card')).toBeVisible();
+      await page.getByTestId('image-mode-receipt').click();
+      await page.getByTestId('image-extract-submit-btn').click();
+
+      // Verify structured note opened in editor
+      await expect(page.getByTestId('editor-view')).toBeVisible();
+      await expect(page.getByTestId('editor-title-input')).toHaveValue('Hóa đơn cà phê');
+      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#hoadon/);
+      await expect(page.getByTestId('editor-body-input')).toHaveValue(/#chi-tiêu/);
+
+      // 5. Run Editor AI Assist (Summarize) & append to note
+      await page.getByTestId('toolbar-ai-btn').click();
+      await expect(page.getByTestId('ai-assist-dialog')).toBeVisible();
+      await page.getByTestId('ai-action-summarize').click();
+      await expect(page.getByTestId('ai-result-preview')).toContainText('Tổng cộng 39.000đ');
+      await page.getByTestId('ai-apply-append-btn').click();
+
+      await expect(page.getByTestId('editor-body-input')).toHaveValue(/## Tóm tắt nhanh/);
+      await page.getByTestId('editor-back-btn').click();
+
+      const receiptCard = noteCardByTitle(page, 'Hóa đơn cà phê');
+      await expect(receiptCard).toBeVisible();
+      await expect(receiptCard.getByTestId('note-card-checklist-badge')).toContainText('0/1');
+      await expect(page.getByTestId('tag-chip-chi-tiêu')).toBeVisible();
     });
   });
 }
