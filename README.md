@@ -33,6 +33,10 @@
 4. **SF4 — Quick Note Templates & Offline Vault Backup (`src/components/SettingsSheet.tsx`, `src/lib/markdown.ts`)**
    - 1-tap **`Daily Log`** and **`Checklist`** starter templates inside the editor toolbar.
    - Local single-note **`.md`** export and full vault **`.json` (`VaultExportV1`)** export/import with schema validation and collision-safe merge.
+5. **SF5 — Gemini AI & Image → Structured Note (`src/lib/gemini.ts`, `src/lib/image.ts`, `src/components/ImageToNoteSheet.tsx`, `src/components/AiAssistSheet.tsx`)**
+   - Capture a photo from camera or pick from gallery to extract structured Markdown notes (title, key info, `- [ ]` checklists, and `#tags`) in 4 modes (*Smart*, *Clean OCR*, *Receipt*, *Checklist*).
+   - Editor AI Assistant for *Summarize*, *Extract Tasks*, *Suggest `#tags`*, *Polish*, and custom prompts with preview before applying.
+   - Uses official `@google/genai` (`interactions.create`, `store: false`, `gemini-4-hydrogen` / `gemini-3.5-flash-lite` / `gemini-4-argon`) with user-provided API Key stored locally on-device (excluded from `.json` backups). Core note-taking remains 100% offline.
 
 ---
 

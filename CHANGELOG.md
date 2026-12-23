@@ -2,6 +2,17 @@
 
 All notable changes to **Folio** are documented in this file.
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **Image → Structured Note with Gemini AI (`ImageToNoteSheet`)**: Tap the camera FAB on the Notes list (or `Ảnh` inside the editor toolbar) to take a photo or choose an image from your gallery. Compresses large phone photos client-side and extracts structured Markdown notes (title, headings, key facts, `- [ ]` tasks, and `#tags`) across 4 modes: **Thông minh (Smart)**, **Đọc chữ OCR**, **Hóa đơn (Receipt)**, and **Checklist**, plus an optional custom instruction.
+- **Editor AI Assistant (`AiAssistSheet`)**: Tap `AI` in the editor toolbar to **Summarize**, **Extract Tasks (`- [ ]`)**, **Suggest `#tags`**, **Polish & Format**, or run a **custom prompt**, with safe side-by-side preview (`Append` or `Replace`) before modifying your note.
+- **Local Gemini API Key & Model Selector**: Configure your own free Google AI Studio Gemini API Key and model (`gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-4-argon`) in Settings. Stored only locally in IndexedDB `meta['ai_config']`, never included in `.json` Vault backups, and sent with `store: false`.
+
+### Changed
+- **Android WebView & In-Place Upgrade (`versionCode 3`)**: Added `FileProvider` + native Android camera/gallery chooser support in `MainActivity.java` and allowlisted `https://generativelanguage.googleapis.com` solely for Gemini AI requests while keeping all other external origins blocked and core note-taking 100% offline. Retains `com.folio.notes` and signing certificate for direct in-place updates over `v1.0.0`/`v1.1.0`.
+- **Lazy-Loaded AI SDK**: `@google/genai` is dynamically imported on demand so offline cold startup remains fast.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
